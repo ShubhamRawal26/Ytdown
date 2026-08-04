@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cyberpunk Media Extractor — Ultra-fast 1080p HD & MP3 stream extraction with matrix terminal engine.">
+  <title>MONOSTREAM — Cyberpunk Media Extractor</title>
+
+  <!-- Google Fonts: Editorial Serif + Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,700;1,900&family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Scanlines Overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Header Navigation -->
+  <header class="navbar">
+    <div class="container navbar-content">
+      <div class="logo">
+        <div class="logo-box">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="2" y="2" width="20" height="20" rx="0"></rect>
+            <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+          </svg>
+        </div>
+        <span class="logo-text">Brand Identity & Strategic <span class="logo-highlight">Authority</span></span>
+      </div>
+
+      <div class="nav-controls">
+        <div class="cyber-status-pill">
+          <span class="pulse-green"></span> SYSTEM ONLINE
+        </div>
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle Cyber Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="mono-badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span>CYBERPUNK EXTRACTION ENGINE v4.0</span>
+      </div>
+      <h1 class="hero-title">Brand Identity & Strategic <span class="gradient-green">Authority</span></h1>
+      <p class="hero-subtitle">High-fidelity 1080p HD video and studio quality MP3 audio extractions powered by CLI matrix streaming.</p>
+
+      <!-- URL Input Form -->
+      <form id="urlForm" class="url-form">
+        <div class="input-group">
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </div>
+          <input 
+            type="url" 
+            id="videoUrl" 
+            placeholder="ENTER TARGET YOUTUBE URL..." 
+            required 
+            autocomplete="off"
+          />
+          <button type="button" id="clearInputBtn" class="clear-btn hidden" aria-label="Clear input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <button type="submit" id="fetchBtn" class="btn btn-cyber">
+            <span class="btn-text">INITIALIZE EXTRACTION</span>
+            <span class="spinner hidden"></span>
+          </button>
+        </div>
+        <div id="urlError" class="input-error-msg hidden"></div>
+      </form>
+    </section>
+
+    <!-- Clean Hacker Terminal Section (No dropping random letters - Real English Text Only) -->
+    <section id="cyberTerminalSection" class="cyber-terminal-section hidden">
+      <div class="cyber-card terminal-card">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span class="term-dot green"></span>
+            <span class="term-dot yellow"></span>
+            <span class="term-dot red"></span>
+            <span class="term-label">[CYBER_EXTRACTOR_SHELL] &mdash; REAL-TIME ENGLISH TASK STREAM</span>
+          </div>
+          <div class="term-speed">FREQ: 100 FPS</div>
+        </div>
+
+        <div class="terminal-body">
+          <div id="terminalConsole" class="terminal-console"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metadata & Download Card Section -->
+    <section id="resultSection" class="result-section hidden">
+      <div class="cyber-card result-card">
+        <!-- Thumbnail & Overview -->
+        <div class="media-preview">
+          <div class="thumbnail-wrapper">
+            <img id="metaThumbnail" src="" alt="Video Thumbnail" class="thumbnail-img">
+            <span id="metaDuration" class="duration-badge">00:00</span>
+          </div>
+          <div class="media-details">
+            <h2 id="metaTitle" class="video-title">VIDEO TITLE</h2>
+            <div class="meta-stats">
+              <span class="author-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span id="metaAuthor">CHANNEL</span>
+              </span>
+              <span class="views-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <span id="metaViews">0 VIEWS</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Format Selection Tabs & Options -->
+        <div class="download-controls">
+          <div class="tab-header">
+            <button id="tabVideo" class="tab-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="0"></rect><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+              VIDEO (MP4)
+            </button>
+            <button id="tabAudio" class="tab-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              AUDIO (MP3 / M4A)
+            </button>
+          </div>
+
+          <!-- Format Options Grid -->
+          <div class="format-options-container">
+            <div id="videoFormatList" class="format-grid"></div>
+            <div id="audioFormatList" class="format-grid hidden"></div>
+          </div>
+
+          <!-- Download Action -->
+          <div class="download-action-bar">
+            <button id="downloadBtn" class="btn btn-cyber-action btn-block">
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span class="btn-text">DOWNLOAD FILE STREAM</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </div>
+
+          <!-- Progress Indicator -->
+          <div id="downloadProgressContainer" class="progress-container hidden">
+            <div class="progress-info">
+              <span id="progressStatus" class="progress-status">[PROCESSING] STREAMING CHUNKS...</span>
+              <span id="progressPercentage" class="progress-percentage">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Big Prominent Success Heading Card (Displays when download is complete) -->
+    <section id="downloadSuccessSection" class="download-success-section hidden">
+      <div class="cyber-card success-card">
+        <div class="success-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <h2 class="success-heading">YOUR VIDEO HAS BEEN DOWNLOADED</h2>
+        <p class="success-subheading">Media stream payload successfully processed and delivered to your browser downloads.</p>
+        
+        <div class="success-actions">
+          <button id="downloadAnotherBtn" class="btn btn-cyber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+            <span class="btn-text">CONVERT ANOTHER VIDEO</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Grid -->
+    <section class="features-grid">
+      <div class="feature-card cyber-card">
+        <div class="feature-svg-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h3>ULTRA HIGH SPEED</h3>
+        <p>Direct unthrottled matrix stream extraction with real-time payload buffering.</p>
+      </div>
+      <div class="feature-card cyber-card">
+        <div class="feature-svg-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="0"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+        </div>
+        <h3>1080P HD & MP3 MERGE</h3>
+        <p>FFmpeg adaptive engine merges separate 1080p video & 320kbps audio streams smoothly.</p>
+      </div>
+      <div class="feature-card cyber-card">
+        <div class="feature-svg-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <h3>AUTO PURGE</h3>
+        <p>Server automatically purges stream binary from disk immediately after delivery.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>Brand Identity & Strategic Authority — CYBERPUNK EDITION</p>
+    </div>
+  </footer>
+
+  <!-- Toast Alert Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- App Script -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

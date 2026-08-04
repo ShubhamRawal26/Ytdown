@@ -1,0 +1,307 @@
+const YTDLP = require('yt-dlp-wrap').default;
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const sanitize = require('sanitize-filename');
+const { spawn, execFile } = require('child_process');
+const util = require('util');
+const execFileAsync = util.promisify(execFile);
+
+// Directories
+const DOWNLOADS_DIR = path.join(__dirname, '..', 'downloads');
+const BIN_DIR = path.join(DOWNLOADS_DIR, 'bin');
+const IS_WINDOWS = process.platform === 'win32';
+const BIN_NAME = IS_WINDOWS ? 'yt-dlp.exe' : 'yt-dlp';
+const BIN_PATH = path.join(BIN_DIR, BIN_NAME);
+
+if (!fs.existsSync(DOWNLOADS_DIR)) {
+  fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
+}
+if (!fs.existsSync(BIN_DIR)) {
+  fs.mkdirSync(BIN_DIR, { recursive: true });
+}
+
+let ytDlpExecutable = 'yt-dlp';
+
+/**
+ * Ensure yt-dlp binary is available.
+ */
+async function initYtDlpEngine() {
+  try {
+    await execFileAsync('yt-dlp', ['--version']);
+    ytDlpExecutable = 'yt-dlp';
+    console.log('System yt-dlp binary detected.');
+    return;
+  } catch (err) {
+    if (fs.existsSync(BIN_PATH)) {
+      ytDlpExecutable = BIN_PATH;
+      console.log('Local yt-dlp binary found at:', BIN_PATH);
+      return;
+    }
+
+    console.log('Downloading latest yt-dlp binary from GitHub...');
+    try {
+      await YTDLP.downloadFromGithub(BIN_PATH);
+      if (!IS_WINDOWS) {
+        fs.chmodSync(BIN_PATH, '755');
+      }
+      ytDlpExecutable = BIN_PATH;
+      console.log('yt-dlp binary downloaded successfully to:', BIN_PATH);
+    } catch (dlErr) {
+      console.error('Failed to download yt-dlp binary:', dlErr.message);
+      ytDlpExecutable = 'yt-dlp';
+    }
+  }
+}
+
+initYtDlpEngine();
+
+/**
+ * Validates YouTube URL.
+ */
+function isValidYoutubeUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const youtubeRegex = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/(watch\?v=|embed\/|v\/|shorts\/)?([a-zA-Z0-9_-]{11})(\S+)?$/;
+  return youtubeRegex.test(url.trim());
+}
+
+/**
+ * Format duration seconds
+ */
+function formatDuration(seconds) {
+  if (!seconds || isNaN(seconds)) return 'Unknown';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (hrs > 0) {
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+/**
+ * Format raw byte size
+ */
+function formatBytes(bytes) {
+  if (!bytes || isNaN(bytes)) return 'Variable size';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+/**
+ * Helper to run process via spawn
+ */
+function runProcess(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', data => { stdout += data.toString(); });
+    child.stderr.on('data', data => { stderr += data.toString(); });
+
+    child.on('close', code => {
+      if (code === 0) {
+        resolve({ stdout, stderr });
+      } else {
+        const error = new Error(`Process exited with code ${code}: ${stderr || stdout}`);
+        error.code = code;
+        error.stdout = stdout;
+        error.stderr = stderr;
+        reject(error);
+      }
+    });
+
+    child.on('error', err => reject(err));
+  });
+}
+
+/**
+ * Extract YouTube metadata
+ */
+async function getVideoMetadata(url) {
+  const cleanUrl = url.trim();
+
+  if (ytDlpExecutable === 'yt-dlp' && !fs.existsSync(BIN_PATH)) {
+    await initYtDlpEngine();
+  }
+
+  const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
+
+  const args = [
+    '--dump-single-json',
+    '--no-warnings',
+    '--no-call-home',
+    '--no-check-certificates',
+    '--youtube-skip-dash-manifest',
+    cleanUrl
+  ];
+
+  const { stdout } = await runProcess(execPath, args);
+  const info = JSON.parse(stdout);
+
+  const title = info.title || 'YouTube Video';
+  const uploader = info.uploader || info.channel || 'Unknown Channel';
+  const duration = formatDuration(info.duration);
+  const durationSec = info.duration || 0;
+  const viewCount = info.view_count ? info.view_count.toLocaleString() : 'N/A';
+  const thumbnail = info.thumbnail || (info.thumbnails && info.thumbnails.length > 0 ? info.thumbnails[info.thumbnails.length - 1].url : '');
+
+  const rawFormats = info.formats || [];
+  const targetResolutions = [1080, 720, 480, 360, 240, 144];
+  const videoOptions = [];
+
+  for (const height of targetResolutions) {
+    const matches = rawFormats.filter(f => f.vcodec !== 'none' && f.height === height);
+    if (matches.length > 0) {
+      matches.sort((a, b) => (b.tbr || b.filesize || 0) - (a.tbr || a.filesize || 0));
+      const best = matches[0];
+      const sizeStr = formatBytes(best.filesize || best.filesize_approx);
+
+      videoOptions.push({
+        formatId: best.format_id,
+        resolution: `${height}p`,
+        height: height,
+        ext: 'mp4',
+        filesize: sizeStr,
+        note: height >= 720 ? 'HD' : 'SD',
+        label: `${height}p (${best.ext || 'mp4'}) - ${sizeStr}`
+      });
+    }
+  }
+
+  if (videoOptions.length === 0) {
+    const validVideos = rawFormats.filter(f => f.vcodec !== 'none' && f.height);
+    validVideos.sort((a, b) => (b.height || 0) - (a.height || 0));
+    const seen = new Set();
+    for (const f of validVideos) {
+      if (!seen.has(f.height) && videoOptions.length < 5) {
+        seen.add(f.height);
+        const sizeStr = formatBytes(f.filesize || f.filesize_approx);
+        videoOptions.push({
+          formatId: f.format_id,
+          resolution: `${f.height}p`,
+          height: f.height,
+          ext: 'mp4',
+          filesize: sizeStr,
+          note: f.height >= 720 ? 'HD' : 'SD',
+          label: `${f.height}p - ${sizeStr}`
+        });
+      }
+    }
+  }
+
+  const audioOptions = [
+    { formatId: 'bestaudio', type: 'mp3', label: 'Audio MP3 - Best Quality (320kbps approx)', ext: 'mp3' },
+    { formatId: 'bestaudio/m4a', type: 'm4a', label: 'Audio M4A - High Quality', ext: 'm4a' }
+  ];
+
+  return {
+    id: info.id,
+    url: cleanUrl,
+    title,
+    uploader,
+    duration,
+    durationSec,
+    viewCount,
+    thumbnail,
+    videoOptions,
+    audioOptions
+  };
+}
+
+/**
+ * Downloads and streams media at maximum speed using multi-fragment parallel downloads.
+ */
+async function processDownload(url, formatOptions, res) {
+  const { type = 'video', quality = 'best', formatId } = formatOptions;
+  const fileId = crypto.randomBytes(8).toString('hex');
+  const fileExt = type === 'audio' ? (quality === 'm4a' ? 'm4a' : 'mp3') : 'mp4';
+  
+  const tempFileName = `download_${fileId}.${fileExt}`;
+  const tempFilePath = path.join(DOWNLOADS_DIR, tempFileName);
+
+  const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
+
+  // Add parallel download fragments for maximum speed
+  const args = [
+    '--no-playlist',
+    '--no-warnings',
+    '--no-progress',
+    '--no-part',
+    '--concurrent-fragments', '4',
+    '-o', tempFilePath
+  ];
+
+  if (type === 'audio') {
+    args.push('-x');
+    args.push('--audio-format', quality === 'm4a' ? 'm4a' : 'mp3');
+    args.push('--audio-quality', '0');
+    if (formatId && formatId !== 'bestaudio') {
+      args.push('-f', `${formatId}/bestaudio/best`);
+    } else {
+      args.push('-f', 'bestaudio/best');
+    }
+  } else {
+    if (formatId) {
+      args.push('-f', `${formatId}+bestaudio/bestvideo+bestaudio/best`);
+    } else {
+      args.push('-f', 'bestvideo+bestaudio/best');
+    }
+    args.push('--merge-output-format', 'mp4');
+  }
+
+  args.push(url.trim());
+
+  await runProcess(execPath, args);
+
+  if (!fs.existsSync(tempFilePath)) {
+    throw new Error('Downloaded file could not be generated on server.');
+  }
+
+  let downloadFilename = `video_${fileId}.${fileExt}`;
+  try {
+    const meta = await getVideoMetadata(url);
+    const safeTitle = sanitize(meta.title).trim() || 'video';
+    downloadFilename = `${safeTitle}.${fileExt}`;
+  } catch (err) {
+    // fallback
+  }
+
+  const stat = fs.statSync(tempFilePath);
+  const mimeType = type === 'audio' ? (fileExt === 'mp3' ? 'audio/mpeg' : 'audio/mp4') : 'video/mp4';
+
+  res.setHeader('Content-Type', mimeType);
+  res.setHeader('Content-Length', stat.size);
+  res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(downloadFilename)}"; filename*=UTF-8''${encodeURIComponent(downloadFilename)}`);
+
+  const readStream = fs.createReadStream(tempFilePath);
+
+  const cleanup = () => {
+    fs.unlink(tempFilePath, (err) => {
+      if (err && err.code !== 'ENOENT') {
+        console.error('Failed to clean up temp file:', tempFilePath, err);
+      }
+    });
+  };
+
+  readStream.on('end', cleanup);
+  readStream.on('error', (streamErr) => {
+    console.error('Stream read error:', streamErr);
+    cleanup();
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Failed to stream video file.' });
+    }
+  });
+
+  res.on('close', cleanup);
+  readStream.pipe(res);
+}
+
+module.exports = {
+  isValidYoutubeUrl,
+  getVideoMetadata,
+  processDownload
+};
