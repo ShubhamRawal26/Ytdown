@@ -381,7 +381,7 @@ async function getDirectStreamUrl(url, formatId) {
 }
 
 /**
- * Instant In-App Preview Streaming Proxy with HTTP Range (206) support
+ * Instant In-App Preview Streaming Proxy with full Video + Audio support
  */
 async function processStream(req, res) {
   const url = req.query.url;
@@ -392,34 +392,42 @@ async function processStream(req, res) {
   }
 
   try {
-    const directUrl = await getDirectStreamUrl(url, formatId);
-    if (!directUrl) {
-      return res.status(404).send('Failed to obtain live stream URL.');
+    const cleanUrl = url.trim();
+    const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
+
+    // Combine selected format with best audio to guarantee complete video + audio playback
+    let targetFormat = formatId ? `${formatId}+bestaudio/best[ext=mp4]/best` : 'best[ext=mp4]/bestvideo+bestaudio/best';
+
+    const args = [
+      '-f', targetFormat,
+      '--no-warnings',
+      '--no-playlist',
+      '--no-part',
+      '-o', '-',
+      '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
+      cleanUrl
+    ];
+
+    if (ffmpegExecutable) {
+      args.unshift('--ffmpeg-location', ffmpegExecutable);
     }
 
-    const parsedUrl = new URL(directUrl);
-    const protocol = parsedUrl.protocol === 'https:' ? https : http;
-
-    const clientHeaders = { ...req.headers };
-    delete clientHeaders.host;
-    clientHeaders['user-agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36';
-
-    const proxyReq = protocol.request(directUrl, {
-      method: req.method,
-      headers: clientHeaders
-    }, (proxyRes) => {
-      res.writeHead(proxyRes.statusCode, proxyRes.headers);
-      proxyRes.pipe(res);
+    res.writeHead(200, {
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes'
     });
 
-    proxyReq.on('error', (err) => {
-      console.error('Stream proxy error:', err.message);
-      if (!res.headersSent) {
-        res.status(500).send('Proxy streaming error.');
-      }
+    const child = spawn(execPath, args, { stdio: ['ignore', 'pipe', 'ignore'] });
+
+    child.stdout.pipe(res);
+
+    req.on('close', () => {
+      try { child.kill(); } catch (e) {}
     });
 
-    req.pipe(proxyReq);
+    res.on('close', () => {
+      try { child.kill(); } catch (e) {}
+    });
   } catch (err) {
     console.error('Error initiating instant preview stream:', err.message || err);
     if (!res.headersSent) {

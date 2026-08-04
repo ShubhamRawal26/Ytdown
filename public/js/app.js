@@ -608,6 +608,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cyberVideoPlayer.src = streamUrl;
         cyberVideoPlayer.load();
+        cyberVideoPlayer.muted = false;
+        cyberVideoPlayer.volume = 1.0;
+        if (playerVolumeBar) playerVolumeBar.value = 1.0;
+        toggleMuteIcon(false);
         
         await cyberVideoPlayer.play().catch(e => {
           console.log('Autoplay prevented or waiting for interaction:', e.message);
