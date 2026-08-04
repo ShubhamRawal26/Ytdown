@@ -528,16 +528,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const centerPlayBtn = document.getElementById('centerPlayBtn');
+  if (centerPlayBtn) {
+    centerPlayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cyberVideoPlayer.paused) {
+        cyberVideoPlayer.play();
+      } else {
+        cyberVideoPlayer.pause();
+      }
+    });
+  }
+
   function togglePlayPauseIcons(isPlaying) {
-    if (!playerPlayPauseBtn) return;
-    const playIcon = playerPlayPauseBtn.querySelector('.icon-play');
-    const pauseIcon = playerPlayPauseBtn.querySelector('.icon-pause');
-    if (isPlaying) {
-      if (playIcon) playIcon.classList.add('hidden');
-      if (pauseIcon) pauseIcon.classList.remove('hidden');
-    } else {
-      if (playIcon) playIcon.classList.remove('hidden');
-      if (pauseIcon) pauseIcon.classList.add('hidden');
+    if (centerPlayBtn) {
+      const centerPlayIcon = centerPlayBtn.querySelector('.center-icon-play');
+      const centerPauseIcon = centerPlayBtn.querySelector('.center-icon-pause');
+      if (isPlaying) {
+        centerPlayBtn.classList.add('playing');
+        if (centerPlayIcon) centerPlayIcon.classList.add('hidden');
+        if (centerPauseIcon) centerPauseIcon.classList.remove('hidden');
+      } else {
+        centerPlayBtn.classList.remove('playing');
+        if (centerPlayIcon) centerPlayIcon.classList.remove('hidden');
+        if (centerPauseIcon) centerPauseIcon.classList.add('hidden');
+      }
+    }
+
+    if (playerPlayPauseBtn) {
+      const playIcon = playerPlayPauseBtn.querySelector('.icon-play');
+      const pauseIcon = playerPlayPauseBtn.querySelector('.icon-pause');
+      if (isPlaying) {
+        if (playIcon) playIcon.classList.add('hidden');
+        if (pauseIcon) pauseIcon.classList.remove('hidden');
+      } else {
+        if (playIcon) playIcon.classList.remove('hidden');
+        if (pauseIcon) pauseIcon.classList.add('hidden');
+      }
     }
   }
 

@@ -218,6 +218,12 @@
 
         <div class="custom-video-wrapper">
           <video id="cyberVideoPlayer" class="cyber-video" playsinline></video>
+          <button type="button" id="centerPlayBtn" class="center-play-btn" aria-label="Play/Pause Video">
+            <div class="center-icon-box">
+              <svg class="center-icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <svg class="center-icon-pause hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            </div>
+          </button>
           <div id="playerLoadingOverlay" class="player-loading-overlay hidden">
             <div class="spinner"></div>
             <div class="loading-text">PREPARING IN-APP PREVIEW STREAM...</div>

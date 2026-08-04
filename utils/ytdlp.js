@@ -354,14 +354,18 @@ const https = require('https');
 const http = require('http');
 
 /**
- * Obtain direct HTTPS stream URL from YouTube in ~0.5s
+ * Obtain direct HTTPS stream URL from YouTube in ~0.5s for any resolution (4K, 2K, 1080p, 720p, 480p, 360p)
  */
 async function getDirectStreamUrl(url, formatId) {
   const cleanUrl = url.trim();
   const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
 
-  let targetFormat = formatId ? `${formatId}/best[height<=720]/best` : 'best[height<=720]/best';
-  if (formatId === 'bestaudio') targetFormat = 'bestaudio/best';
+  let targetFormat = 'bestvideo+bestaudio/best';
+  if (formatId && formatId !== 'best') {
+    targetFormat = `${formatId}/bestvideo+bestaudio/${formatId}/best`;
+  } else if (formatId === 'bestaudio') {
+    targetFormat = 'bestaudio/best';
+  }
 
   const args = [
     '-g',
