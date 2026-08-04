@@ -698,20 +698,19 @@ document.addEventListener('DOMContentLoaded', () => {
     setLoadingState(downloadBtn, true);
     downloadProgressContainer.classList.remove('hidden');
     downloadSuccessSection.classList.add('hidden');
-    updateProgress(15, '[TASK_START] INITIATING MATRIX STREAM...');
+    updateProgress(5, '[TASK_START] INITIATING SECURE STREAM CONNECTION...');
 
     // Open Cyber Terminal & Start English Task Stream
     cyberTerminalSection.classList.remove('hidden');
     startFastTerminalStream();
 
-    let progress = 15;
+    let progress = 5;
     const progressTicker = setInterval(() => {
-      if (progress < 95) {
-        progress += Math.floor(Math.random() * 8) + 5;
-        if (progress > 95) progress = 95;
+      if (progress < 90) {
+        progress += 1;
         updateProgress(progress, `[DOWNLOADING] PARALLEL STREAM CHUNKS: ${progress}%`);
       }
-    }, 100);
+    }, 80);
 
     try {
       const response = await fetch('/api/download', {

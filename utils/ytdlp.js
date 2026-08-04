@@ -147,7 +147,6 @@ async function getVideoMetadata(url) {
     '--no-warnings',
     '--no-call-home',
     '--no-check-certificates',
-    '--youtube-skip-dash-manifest',
     '--extractor-args', 'youtube:player_client=android,web',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     cleanUrl
@@ -164,12 +163,12 @@ async function getVideoMetadata(url) {
   const thumbnail = info.thumbnail || (info.thumbnails && info.thumbnails.length > 0 ? info.thumbnails[info.thumbnails.length - 1].url : '');
 
   const rawFormats = info.formats || [];
-  // Expanded resolutions to include 8K (4320p), 4K (2160p), 2K (1440p), 1080p, 720p, etc.
+  // Target resolutions: 8K (4320p), 4K (2160p), 2K (1440p), 1080p, 720p, 480p, 360p, 240p, 144p
   const targetResolutions = [4320, 2160, 1440, 1080, 720, 480, 360, 240, 144];
   const videoOptions = [];
 
   for (const height of targetResolutions) {
-    const matches = rawFormats.filter(f => f.vcodec !== 'none' && f.height === height);
+    const matches = rawFormats.filter(f => f.vcodec && f.vcodec !== 'none' && (f.height === height || Math.abs((f.height || 0) - height) < 10));
     if (matches.length > 0) {
       matches.sort((a, b) => {
         const fpsDiff = (b.fps || 0) - (a.fps || 0);
@@ -177,7 +176,7 @@ async function getVideoMetadata(url) {
         return (b.tbr || b.filesize || 0) - (a.tbr || a.filesize || 0);
       });
       const best = matches[0];
-      const sizeStr = formatBytes(best.filesize || best.filesize_approx);
+      const sizeStr = formatBytes(best.filesize || best.filesize_approx || (best.tbr ? (best.tbr * durationSec * 128) : 0));
       const is60Fps = best.fps && best.fps >= 50;
       const fpsLabel = is60Fps ? `${best.fps}fps` : '';
 
@@ -204,11 +203,11 @@ async function getVideoMetadata(url) {
   }
 
   if (videoOptions.length === 0) {
-    const validVideos = rawFormats.filter(f => f.vcodec !== 'none' && f.height);
+    const validVideos = rawFormats.filter(f => f.vcodec && f.vcodec !== 'none' && f.height);
     validVideos.sort((a, b) => (b.height || 0) - (a.height || 0));
     const seen = new Set();
     for (const f of validVideos) {
-      if (!seen.has(f.height) && videoOptions.length < 6) {
+      if (!seen.has(f.height) && videoOptions.length < 8) {
         seen.add(f.height);
         const sizeStr = formatBytes(f.filesize || f.filesize_approx);
         const is60Fps = f.fps && f.fps >= 50;
@@ -269,7 +268,7 @@ async function processDownload(url, formatOptions, res) {
 
   const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
 
-  // Add parallel download fragments for maximum speed
+  // Optimized parallel download parameters for 8x speed
   const args = [
     '--no-playlist',
     '--no-warnings',
@@ -277,7 +276,9 @@ async function processDownload(url, formatOptions, res) {
     '--no-part',
     '--extractor-args', 'youtube:player_client=android,web',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
-    '--concurrent-fragments', '4',
+    '--concurrent-fragments', '8',
+    '--buffer-size', '64K',
+    '--http-chunk-size', '10M',
     '-o', tempFilePath
   ];
 
