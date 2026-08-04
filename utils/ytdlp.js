@@ -1,3 +1,12 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const sanitize = require('sanitize-filename');
+const { spawn, execFile } = require('child_process');
+const util = require('util');
+const execFileAsync = util.promisify(execFile);
+const YTDLP = require('yt-dlp-wrap').default;
+
 // Check for ffmpeg-static binary
 let ffmpegExecutable = null;
 try {
@@ -9,15 +18,6 @@ try {
 } catch (e) {
   console.log('ffmpeg-static package not found, using system ffmpeg if available.');
 }
-
-const YTDLP = require('yt-dlp-wrap').default;
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const sanitize = require('sanitize-filename');
-const { spawn, execFile } = require('child_process');
-const util = require('util');
-const execFileAsync = util.promisify(execFile);
 
 // Directories
 const DOWNLOADS_DIR = path.join(__dirname, '..', 'downloads');
@@ -146,7 +146,7 @@ async function getVideoMetadata(url) {
     '--dump-single-json',
     '--no-warnings',
     '--no-check-certificates',
-    '--extractor-args', 'youtube:player_client=web,mweb',
+    '--no-playlist',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     cleanUrl
   ];
@@ -273,7 +273,6 @@ async function processDownload(url, formatOptions, res) {
     '--no-warnings',
     '--no-progress',
     '--no-part',
-    '--extractor-args', 'youtube:player_client=web,mweb',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     '--concurrent-fragments', '8',
     '--buffer-size', '64K',
@@ -372,7 +371,6 @@ async function getDirectStreamUrl(url, formatId) {
     '-f', targetFormat,
     '--no-warnings',
     '--no-check-certificates',
-    '--extractor-args', 'youtube:player_client=web,mweb',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     cleanUrl
   ];
