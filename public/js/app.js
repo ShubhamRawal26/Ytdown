@@ -302,7 +302,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function createFormatCard(opt, type, isDefaultSelected) {
     const card = document.createElement('div');
-    card.className = `format-card ${isDefaultSelected ? 'selected' : ''}`;
+    const isUltra = opt.height && opt.height >= 2160;
+    
+    card.className = `format-card ${isUltra ? 'ultra-hd' : ''} ${isDefaultSelected ? 'selected' : ''}`;
     card.dataset.formatId = opt.formatId;
     card.dataset.type = type;
     card.dataset.quality = opt.resolution || opt.type || 'best';
@@ -311,10 +313,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeText = opt.note ? opt.note : (type === 'audio' ? 'MP3' : 'MP4');
     const sizeText = opt.filesize || 'Variable size';
 
+    let badgeClass = 'format-badge';
+    if (badgeText.includes('8K') || badgeText.includes('4K')) {
+      badgeClass += ' badge-4k';
+    } else if (badgeText.includes('2K') || badgeText.includes('FULL HD')) {
+      badgeClass += ' badge-1080p';
+    }
+
     card.innerHTML = `
       <div class="format-title">
         <span>${titleText}</span>
-        <span class="format-badge">${badgeText}</span>
+        <span class="${badgeClass}">${badgeText}</span>
       </div>
       <div class="format-size">${sizeText}</div>
     `;

@@ -6,9 +6,13 @@ A modern, responsive, and robust full-stack YouTube Video & MP3 Downloader web a
 
 ## 🌟 Key Features
 
-1. **URL Input & Instant Metadata Extraction**:
+1. **4K Ultra HD & 60FPS Video Extractions**:
+   - Supports 4K Ultra HD (2160p), 2K Quad HD (1440p), Full HD (1080p 60fps), 720p HD, and SD resolutions.
+   - Built-in `ffmpeg-static` integration automatically merges separate high-bitrate video streams with studio-quality audio.
+
+2. **URL Input & Instant Metadata Extraction**:
    - Accepts YouTube Watch URLs, Shorts, Embeds, and shortlinks (`youtu.be`).
-   - Fetches title, channel name, video thumbnail, view count, duration, and available format resolutions (1080p, 720p, 480p, 360p, MP3 Audio).
+   - Fetches title, channel name, video thumbnail, view count, duration, frame rates, and formatted resolutions.
 
 2. **Secure High-Speed Download Streaming**:
    - Streams media directly to the user's browser with proper `Content-Disposition` attachment headers.

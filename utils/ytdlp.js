@@ -1,3 +1,15 @@
+// Check for ffmpeg-static binary
+let ffmpegExecutable = null;
+try {
+  const ffmpegStatic = require('ffmpeg-static');
+  if (ffmpegStatic && fs.existsSync(ffmpegStatic)) {
+    ffmpegExecutable = ffmpegStatic;
+    console.log('FFmpeg static binary detected at:', ffmpegExecutable);
+  }
+} catch (e) {
+  console.log('ffmpeg-static package not found, using system ffmpeg if available.');
+}
+
 const YTDLP = require('yt-dlp-wrap').default;
 const fs = require('fs');
 const path = require('path');
@@ -119,7 +131,7 @@ function runProcess(command, args) {
 }
 
 /**
- * Extract YouTube metadata
+ * Extract YouTube metadata including 4K, 2K, 1080p HD resolutions.
  */
 async function getVideoMetadata(url) {
   const cleanUrl = url.trim();
@@ -150,24 +162,41 @@ async function getVideoMetadata(url) {
   const thumbnail = info.thumbnail || (info.thumbnails && info.thumbnails.length > 0 ? info.thumbnails[info.thumbnails.length - 1].url : '');
 
   const rawFormats = info.formats || [];
-  const targetResolutions = [1080, 720, 480, 360, 240, 144];
+  // Expanded resolutions to include 8K (4320p), 4K (2160p), 2K (1440p), 1080p, 720p, etc.
+  const targetResolutions = [4320, 2160, 1440, 1080, 720, 480, 360, 240, 144];
   const videoOptions = [];
 
   for (const height of targetResolutions) {
     const matches = rawFormats.filter(f => f.vcodec !== 'none' && f.height === height);
     if (matches.length > 0) {
-      matches.sort((a, b) => (b.tbr || b.filesize || 0) - (a.tbr || a.filesize || 0));
+      matches.sort((a, b) => {
+        const fpsDiff = (b.fps || 0) - (a.fps || 0);
+        if (fpsDiff !== 0) return fpsDiff;
+        return (b.tbr || b.filesize || 0) - (a.tbr || a.filesize || 0);
+      });
       const best = matches[0];
       const sizeStr = formatBytes(best.filesize || best.filesize_approx);
+      const is60Fps = best.fps && best.fps >= 50;
+      const fpsLabel = is60Fps ? `${best.fps}fps` : '';
+
+      let note = 'SD';
+      if (height >= 4320) note = '8K ULTRA HD';
+      else if (height >= 2160) note = '4K ULTRA HD';
+      else if (height >= 1440) note = '2K QUAD HD';
+      else if (height >= 1080) note = 'FULL HD';
+      else if (height >= 720) note = '720p HD';
+
+      const fullBadgeNote = is60Fps ? `${note} • ${fpsLabel}` : note;
 
       videoOptions.push({
         formatId: best.format_id,
-        resolution: `${height}p`,
+        resolution: `${height}p${is60Fps ? ' ' + fpsLabel : ''}`,
         height: height,
+        fps: best.fps || 30,
         ext: 'mp4',
         filesize: sizeStr,
-        note: height >= 720 ? 'HD' : 'SD',
-        label: `${height}p (${best.ext || 'mp4'}) - ${sizeStr}`
+        note: fullBadgeNote,
+        label: `${height}p ${is60Fps ? '(' + fpsLabel + ')' : ''} - ${sizeStr}`
       });
     }
   }
@@ -177,25 +206,38 @@ async function getVideoMetadata(url) {
     validVideos.sort((a, b) => (b.height || 0) - (a.height || 0));
     const seen = new Set();
     for (const f of validVideos) {
-      if (!seen.has(f.height) && videoOptions.length < 5) {
+      if (!seen.has(f.height) && videoOptions.length < 6) {
         seen.add(f.height);
         const sizeStr = formatBytes(f.filesize || f.filesize_approx);
+        const is60Fps = f.fps && f.fps >= 50;
+        const fpsLabel = is60Fps ? `${f.fps}fps` : '';
+
+        let note = 'SD';
+        if (f.height >= 4320) note = '8K ULTRA HD';
+        else if (f.height >= 2160) note = '4K ULTRA HD';
+        else if (f.height >= 1440) note = '2K QUAD HD';
+        else if (f.height >= 1080) note = 'FULL HD';
+        else if (f.height >= 720) note = '720p HD';
+
+        const fullBadgeNote = is60Fps ? `${note} • ${fpsLabel}` : note;
+
         videoOptions.push({
           formatId: f.format_id,
-          resolution: `${f.height}p`,
+          resolution: `${f.height}p${is60Fps ? ' ' + fpsLabel : ''}`,
           height: f.height,
+          fps: f.fps || 30,
           ext: 'mp4',
           filesize: sizeStr,
-          note: f.height >= 720 ? 'HD' : 'SD',
-          label: `${f.height}p - ${sizeStr}`
+          note: fullBadgeNote,
+          label: `${f.height}p ${is60Fps ? '(' + fpsLabel + ')' : ''} - ${sizeStr}`
         });
       }
     }
   }
 
   const audioOptions = [
-    { formatId: 'bestaudio', type: 'mp3', label: 'Audio MP3 - Best Quality (320kbps approx)', ext: 'mp3' },
-    { formatId: 'bestaudio/m4a', type: 'm4a', label: 'Audio M4A - High Quality', ext: 'm4a' }
+    { formatId: 'bestaudio', type: 'mp3', label: 'Audio MP3 - Studio Quality (320kbps approx)', ext: 'mp3' },
+    { formatId: 'bestaudio/m4a', type: 'm4a', label: 'Audio M4A - High Definition AAC', ext: 'm4a' }
   ];
 
   return {
@@ -234,6 +276,10 @@ async function processDownload(url, formatOptions, res) {
     '--concurrent-fragments', '4',
     '-o', tempFilePath
   ];
+
+  if (ffmpegExecutable) {
+    args.push('--ffmpeg-location', ffmpegExecutable);
+  }
 
   if (type === 'audio') {
     args.push('-x');
