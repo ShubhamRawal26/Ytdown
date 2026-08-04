@@ -350,113 +350,80 @@ async function processDownload(url, formatOptions, res) {
   readStream.pipe(res);
 }
 
+const https = require('https');
+const http = require('http');
+
 /**
- * In-App Preview Streaming with HTTP Range Support (206 Partial Content)
+ * Obtain direct HTTPS stream URL from YouTube in ~0.5s
+ */
+async function getDirectStreamUrl(url, formatId) {
+  const cleanUrl = url.trim();
+  const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
+
+  let targetFormat = formatId ? `${formatId}/best[height<=720]/best` : 'best[height<=720]/best';
+  if (formatId === 'bestaudio') targetFormat = 'bestaudio/best';
+
+  const args = [
+    '-g',
+    '-f', targetFormat,
+    '--no-warnings',
+    '--no-call-home',
+    '--no-check-certificates',
+    '--extractor-args', 'youtube:player_client=android,web',
+    '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
+    cleanUrl
+  ];
+
+  const { stdout } = await runProcess(execPath, args);
+  const streamUrls = stdout.trim().split('\n').filter(Boolean);
+  return streamUrls[0];
+}
+
+/**
+ * Instant In-App Preview Streaming Proxy with HTTP Range (206) support
  */
 async function processStream(req, res) {
   const url = req.query.url;
   const formatId = req.query.formatId;
-  const type = req.query.type || 'video';
-  const quality = req.query.quality || 'best';
 
   if (!url || !isValidYoutubeUrl(url)) {
     return res.status(400).send('Valid YouTube URL required for preview stream.');
   }
 
-  const cleanUrl = url.trim();
-  const urlHash = crypto.createHash('md5').update(`${cleanUrl}_${formatId}_${type}`).digest('hex').substring(0, 12);
-  const fileExt = type === 'audio' ? (quality === 'm4a' ? 'm4a' : 'mp3') : 'mp4';
-  const previewFileName = `preview_${urlHash}.${fileExt}`;
-  const previewFilePath = path.join(DOWNLOADS_DIR, previewFileName);
-  const mimeType = type === 'audio' ? (fileExt === 'mp3' ? 'audio/mpeg' : 'audio/mp4') : 'video/mp4';
-
-  const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
-
-  // If preview file does not exist yet, download/prepare it for smooth range streaming
-  if (!fs.existsSync(previewFilePath)) {
-    const args = [
-      '--no-playlist',
-      '--no-warnings',
-      '--no-progress',
-      '--no-part',
-      '--extractor-args', 'youtube:player_client=android,web',
-      '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
-      '--concurrent-fragments', '4',
-      '-o', previewFilePath
-    ];
-
-    if (ffmpegExecutable) {
-      args.push('--ffmpeg-location', ffmpegExecutable);
+  try {
+    const directUrl = await getDirectStreamUrl(url, formatId);
+    if (!directUrl) {
+      return res.status(404).send('Failed to obtain live stream URL.');
     }
 
-    if (type === 'audio') {
-      args.push('-x');
-      args.push('--audio-format', quality === 'm4a' ? 'm4a' : 'mp3');
-      args.push('--audio-quality', '0');
-      if (formatId && formatId !== 'bestaudio') {
-        args.push('-f', `${formatId}/bestaudio/best`);
-      } else {
-        args.push('-f', 'bestaudio/best');
-      }
-    } else {
-      if (formatId) {
-        args.push('-f', `${formatId}+bestaudio/bestvideo+bestaudio/best`);
-      } else {
-        args.push('-f', 'bestvideo+bestaudio/best');
-      }
-      args.push('--merge-output-format', 'mp4');
-    }
+    const parsedUrl = new URL(directUrl);
+    const protocol = parsedUrl.protocol === 'https:' ? https : http;
 
-    args.push(cleanUrl);
+    const clientHeaders = { ...req.headers };
+    delete clientHeaders.host;
+    clientHeaders['user-agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36';
 
-    try {
-      await runProcess(execPath, args);
-    } catch (err) {
-      console.error('Preview stream preparation error:', err.message || err);
+    const proxyReq = protocol.request(directUrl, {
+      method: req.method,
+      headers: clientHeaders
+    }, (proxyRes) => {
+      res.writeHead(proxyRes.statusCode, proxyRes.headers);
+      proxyRes.pipe(res);
+    });
+
+    proxyReq.on('error', (err) => {
+      console.error('Stream proxy error:', err.message);
       if (!res.headersSent) {
-        return res.status(500).send('Failed to prepare stream for preview.');
+        res.status(500).send('Proxy streaming error.');
       }
-      return;
+    });
+
+    req.pipe(proxyReq);
+  } catch (err) {
+    console.error('Error initiating instant preview stream:', err.message || err);
+    if (!res.headersSent) {
+      res.status(500).send('Failed to initiate preview stream.');
     }
-  }
-
-  if (!fs.existsSync(previewFilePath)) {
-    return res.status(404).send('Stream file could not be generated.');
-  }
-
-  // Serve with Range Header support (206 Partial Content) for smooth HTML5 video controls
-  const stat = fs.statSync(previewFilePath);
-  const fileSize = stat.size;
-  const range = req.headers.range;
-
-  if (range) {
-    const parts = range.replace(/bytes=/, "").split("-");
-    const start = parseInt(parts[0], 10);
-    const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-
-    if (start >= fileSize) {
-      res.status(416).send('Requested range not satisfiable\n' + start + ' >= ' + fileSize);
-      return;
-    }
-
-    const chunksize = (end - start) + 1;
-    const file = fs.createReadStream(previewFilePath, { start, end });
-    const head = {
-      'Content-Range': `bytes ${start}-${end}/${fileSize}`,
-      'Accept-Ranges': 'bytes',
-      'Content-Length': chunksize,
-      'Content-Type': mimeType,
-    };
-    res.writeHead(206, head);
-    file.pipe(res);
-  } else {
-    const head = {
-      'Content-Length': fileSize,
-      'Accept-Ranges': 'bytes',
-      'Content-Type': mimeType,
-    };
-    res.writeHead(200, head);
-    fs.createReadStream(previewFilePath).pipe(res);
   }
 }
 

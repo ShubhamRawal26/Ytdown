@@ -268,6 +268,19 @@ document.addEventListener('DOMContentLoaded', () => {
     metaAuthor.textContent = meta.uploader.toUpperCase();
     metaViews.textContent = `${meta.viewCount} VIEWS`;
 
+    // Populate In-App Player Quality Selector (1080p, 720p, 480p, 360p like YouTube)
+    const playerQualitySelect = document.getElementById('playerQualitySelect');
+    if (playerQualitySelect && meta.videoOptions) {
+      playerQualitySelect.innerHTML = '';
+      meta.videoOptions.forEach((opt, idx) => {
+        const option = document.createElement('option');
+        option.value = opt.formatId;
+        option.textContent = opt.resolution;
+        if (idx === 0) option.selected = true;
+        playerQualitySelect.appendChild(option);
+      });
+    }
+
     renderFormatCards();
   }
 
@@ -465,12 +478,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const playerQualitySelect = document.getElementById('playerQualitySelect');
+  if (playerQualitySelect) {
+    playerQualitySelect.addEventListener('change', async () => {
+      if (!currentMetadata || !currentMetadata.videoOptions) return;
+      const targetFormatId = playerQualitySelect.value;
+      const matchOpt = currentMetadata.videoOptions.find(o => o.formatId === targetFormatId);
+      if (matchOpt) {
+        selectedFormat = { ...matchOpt, type: 'video' };
+        const currentPos = cyberVideoPlayer.currentTime || 0;
+        const streamUrl = `/api/stream?url=${encodeURIComponent(currentMetadata.url)}&formatId=${encodeURIComponent(selectedFormat.formatId)}&type=video&quality=${encodeURIComponent(selectedFormat.quality)}`;
+
+        if (playerLoadingOverlay) playerLoadingOverlay.classList.remove('hidden');
+        cyberVideoPlayer.src = streamUrl;
+        cyberVideoPlayer.load();
+        cyberVideoPlayer.currentTime = currentPos;
+        await cyberVideoPlayer.play().catch(() => {});
+        showToast(`SWITCHED QUALITY TO ${matchOpt.resolution}.`, 'success');
+      }
+    });
+  }
+
+  const customVideoWrapper = document.querySelector('.custom-video-wrapper');
+  if (customVideoWrapper) {
+    customVideoWrapper.addEventListener('dblclick', () => {
+      if (!document.fullscreenElement) {
+        if (customVideoWrapper.requestFullscreen) customVideoWrapper.requestFullscreen();
+        else if (cyberVideoPlayer.requestFullscreen) cyberVideoPlayer.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    });
+  }
+
   if (playerFullscreenBtn) {
     playerFullscreenBtn.addEventListener('click', () => {
-      if (cyberVideoPlayer.requestFullscreen) {
-        cyberVideoPlayer.requestFullscreen();
-      } else if (cyberVideoPlayer.webkitRequestFullscreen) {
-        cyberVideoPlayer.webkitRequestFullscreen();
+      const container = customVideoWrapper || cyberVideoPlayer;
+      if (!document.fullscreenElement) {
+        if (container.requestFullscreen) {
+          container.requestFullscreen();
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
       }
     });
   }
