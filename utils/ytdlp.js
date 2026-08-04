@@ -145,9 +145,8 @@ async function getVideoMetadata(url) {
   const args = [
     '--dump-single-json',
     '--no-warnings',
-    '--no-call-home',
     '--no-check-certificates',
-    '--extractor-args', 'youtube:player_client=android,web',
+    '--extractor-args', 'youtube:player_client=web,mweb',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     cleanUrl
   ];
@@ -274,7 +273,7 @@ async function processDownload(url, formatOptions, res) {
     '--no-warnings',
     '--no-progress',
     '--no-part',
-    '--extractor-args', 'youtube:player_client=android,web',
+    '--extractor-args', 'youtube:player_client=web,mweb',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     '--concurrent-fragments', '8',
     '--buffer-size', '64K',
@@ -372,9 +371,8 @@ async function getDirectStreamUrl(url, formatId) {
     '-g',
     '-f', targetFormat,
     '--no-warnings',
-    '--no-call-home',
     '--no-check-certificates',
-    '--extractor-args', 'youtube:player_client=android,web',
+    '--extractor-args', 'youtube:player_client=web,mweb',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
     cleanUrl
   ];
