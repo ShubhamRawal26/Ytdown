@@ -3,7 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-const { isValidYoutubeUrl, getVideoMetadata, processDownload } = require('./utils/ytdlp');
+const { isValidYoutubeUrl, getVideoMetadata, processDownload, processStream, cleanupPreview } = require('./utils/ytdlp');
 
 const app = express();
 const INITIAL_PORT = parseInt(process.env.PORT, 10) || 3000;
@@ -18,6 +18,7 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "https:", "http:"],
+        mediaSrc: ["'self'", "blob:", "data:"],
         connectSrc: ["'self'"]
       }
     }
@@ -34,10 +35,10 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static frontend files from 'public' folder
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Rate Limiter: Maximum 10 requests per 1 minute window per IP address
+// Rate Limiter: Maximum 30 requests per 1 minute window per IP address
 const apiLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
-  max: 10,
+  max: 30,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -103,8 +104,40 @@ app.post('/api/info', async (req, res) => {
 });
 
 /**
+ * GET /api/stream
+ * In-App Preview Streaming endpoint supporting HTTP Range 206 headers
+ */
+app.get('/api/stream', async (req, res) => {
+  req.setTimeout(0);
+  res.setTimeout(0);
+
+  try {
+    await processStream(req, res);
+  } catch (err) {
+    console.error('Error processing preview stream:', err.message || err);
+    if (!res.headersSent) {
+      return res.status(500).send('Failed to process preview stream.');
+    }
+  }
+});
+
+/**
+ * POST /api/stream/cleanup
+ * Clean up preview temp cache file when user closes player
+ */
+app.post('/api/stream/cleanup', (req, res) => {
+  try {
+    const { url, formatId, type } = req.body || {};
+    cleanupPreview(url, formatId, type);
+    return res.json({ success: true, message: 'Preview cache cleaned successfully.' });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/**
  * POST /api/download
- * Process and stream video/audio file download without timeout
+ * Process and stream video/audio file download without timeout (DIRECT DOWNLOAD)
  */
 app.post('/api/download', async (req, res) => {
   // Disable HTTP socket timeout for large 1080p/4K downloads

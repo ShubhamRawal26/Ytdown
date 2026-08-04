@@ -14,9 +14,14 @@ A modern, responsive, and robust full-stack YouTube Video & MP3 Downloader web a
    - Accepts YouTube Watch URLs, Shorts, Embeds, and shortlinks (`youtu.be`).
    - Fetches title, channel name, video thumbnail, view count, duration, frame rates, and formatted resolutions.
 
-2. **Secure High-Speed Download Streaming**:
-   - Streams media directly to the user's browser with proper `Content-Disposition` attachment headers.
-   - Auto-deletes temporary media files from the server immediately after stream delivery to preserve disk storage.
+3. **In-App HD Preview & Streaming Mode**:
+   - Integrated Custom HTML5 Video Player with sleek dark controls (Play/Pause, Seek Bar, Volume, 0.5x–2x Speed, Fullscreen).
+   - Serves streams via `GET /api/stream` with **HTTP Range 206 Partial Content** headers for instant playback without iframe ads or popups.
+   - Includes **Close & Delete Cache** action (`POST /api/stream/cleanup`) to prevent temporary storage bloat.
+
+4. **Secure High-Speed Direct Download**:
+   - Primary direct download functionality (`POST /api/download`) remains 100% intact with unthrottled media streaming.
+   - Auto-deletes temporary files from the server immediately after stream delivery.
 
 3. **Built-in Security & Rate Limiting**:
    - **Rate Limiting**: Protected with `express-rate-limit` (10 requests per minute per IP address).

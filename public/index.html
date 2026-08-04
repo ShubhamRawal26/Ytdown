@@ -152,17 +152,37 @@
             </button>
           </div>
 
+          <!-- Mode Switcher (Optional Dual Mode Toggle) -->
+          <div class="mode-switcher-bar">
+            <span class="mode-label">[ACTION_MODE]:</span>
+            <div class="mode-toggle-group">
+              <button type="button" id="modeDownloadBtn" class="mode-toggle-btn active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                DIRECT DOWNLOAD
+              </button>
+              <button type="button" id="modePreviewBtn" class="mode-toggle-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                IN-APP PREVIEW
+              </button>
+            </div>
+          </div>
+
           <!-- Format Options Grid -->
           <div class="format-options-container">
             <div id="videoFormatList" class="format-grid"></div>
             <div id="audioFormatList" class="format-grid hidden"></div>
           </div>
 
-          <!-- Download Action -->
-          <div class="download-action-bar">
-            <button id="downloadBtn" class="btn btn-cyber-action btn-block">
+          <!-- Dual Action Bar: Direct Download & In-App Preview -->
+          <div class="download-action-bar dual-action">
+            <button id="downloadBtn" class="btn btn-cyber-action">
               <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              <span class="btn-text">DOWNLOAD FILE STREAM</span>
+              <span class="btn-text">START DIRECT DOWNLOAD</span>
+              <span class="spinner hidden"></span>
+            </button>
+            <button id="previewBtn" class="btn btn-preview-action">
+              <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span class="btn-text">WATCH IN-APP PREVIEW</span>
               <span class="spinner hidden"></span>
             </button>
           </div>
@@ -176,6 +196,61 @@
             <div class="progress-track">
               <div id="progressBar" class="progress-bar-fill" style="width: 0%"></div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- In-App HD Preview Player Section -->
+    <section id="previewPlayerSection" class="preview-player-section hidden">
+      <div class="cyber-card preview-card">
+        <div class="preview-header">
+          <div class="preview-title-wrap">
+            <span class="pulse-green"></span>
+            <span class="preview-tag">[IN_APP_PREVIEW_PLAYER]</span>
+            <h3 id="previewTitle" class="preview-title">Video Stream</h3>
+          </div>
+          <button id="closePreviewBtn" class="btn-close-preview" title="Close Preview Player & Purge Temporary Cache">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <span>CLOSE & DELETE CACHE</span>
+          </button>
+        </div>
+
+        <div class="custom-video-wrapper">
+          <video id="cyberVideoPlayer" class="cyber-video" playsinline></video>
+          <div id="playerLoadingOverlay" class="player-loading-overlay hidden">
+            <div class="spinner"></div>
+            <div class="loading-text">PREPARING IN-APP PREVIEW STREAM...</div>
+          </div>
+          <!-- Custom Player Controls Bar -->
+          <div class="player-controls-bar">
+            <button type="button" id="playerPlayPauseBtn" class="player-control-btn" aria-label="Play/Pause">
+              <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <svg class="icon-pause hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+            </button>
+            <span id="playerCurrentTime" class="player-time">00:00</span>
+            <div class="player-seek-container">
+              <input type="range" id="playerSeekBar" class="player-seek-range" min="0" max="100" value="0" step="0.1">
+              <div id="playerProgressFill" class="player-progress-fill"></div>
+            </div>
+            <span id="playerDuration" class="player-time">00:00</span>
+            <div class="volume-container">
+              <button type="button" id="playerMuteBtn" class="player-control-btn" aria-label="Mute">
+                <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                <svg class="icon-muted hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v6a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path></svg>
+              </button>
+              <input type="range" id="playerVolumeBar" class="player-vol-range" min="0" max="1" step="0.05" value="1">
+            </div>
+            <select id="playerSpeedSelect" class="player-speed-select" aria-label="Playback Speed">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+            <button type="button" id="playerFullscreenBtn" class="player-control-btn" aria-label="Fullscreen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
           </div>
         </div>
       </div>

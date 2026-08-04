@@ -347,6 +347,236 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================================
      Tab Switcher
      ========================================================================== */
+  // Preview Mode DOM Elements
+  const modeDownloadBtn = document.getElementById('modeDownloadBtn');
+  const modePreviewBtn = document.getElementById('modePreviewBtn');
+  const previewBtn = document.getElementById('previewBtn');
+
+  const previewPlayerSection = document.getElementById('previewPlayerSection');
+  const previewTitle = document.getElementById('previewTitle');
+  const closePreviewBtn = document.getElementById('closePreviewBtn');
+
+  const cyberVideoPlayer = document.getElementById('cyberVideoPlayer');
+  const playerLoadingOverlay = document.getElementById('playerLoadingOverlay');
+  const playerPlayPauseBtn = document.getElementById('playerPlayPauseBtn');
+  const playerCurrentTime = document.getElementById('playerCurrentTime');
+  const playerDuration = document.getElementById('playerDuration');
+  const playerSeekBar = document.getElementById('playerSeekBar');
+  const playerProgressFill = document.getElementById('playerProgressFill');
+  const playerMuteBtn = document.getElementById('playerMuteBtn');
+  const playerVolumeBar = document.getElementById('playerVolumeBar');
+  const playerSpeedSelect = document.getElementById('playerSpeedSelect');
+  const playerFullscreenBtn = document.getElementById('playerFullscreenBtn');
+
+  let activeMode = 'download';
+
+  /* ==========================================================================
+     Mode Switcher (Download Mode vs In-App Preview Mode)
+     ========================================================================== */
+  if (modeDownloadBtn && modePreviewBtn) {
+    modeDownloadBtn.addEventListener('click', () => {
+      activeMode = 'download';
+      modeDownloadBtn.classList.add('active');
+      modePreviewBtn.classList.remove('active');
+    });
+
+    modePreviewBtn.addEventListener('click', () => {
+      activeMode = 'preview';
+      modePreviewBtn.classList.add('active');
+      modeDownloadBtn.classList.remove('active');
+    });
+  }
+
+  /* ==========================================================================
+     Custom HTML5 Video Player Event Listeners
+     ========================================================================== */
+  if (cyberVideoPlayer) {
+    cyberVideoPlayer.addEventListener('loadstart', () => {
+      if (playerLoadingOverlay) playerLoadingOverlay.classList.remove('hidden');
+    });
+
+    cyberVideoPlayer.addEventListener('canplay', () => {
+      if (playerLoadingOverlay) playerLoadingOverlay.classList.add('hidden');
+      if (playerDuration) playerDuration.textContent = formatTime(cyberVideoPlayer.duration);
+    });
+
+    cyberVideoPlayer.addEventListener('timeupdate', () => {
+      if (cyberVideoPlayer.duration) {
+        const pct = (cyberVideoPlayer.currentTime / cyberVideoPlayer.duration) * 100;
+        if (playerSeekBar) playerSeekBar.value = pct;
+        if (playerProgressFill) playerProgressFill.style.width = `${pct}%`;
+        if (playerCurrentTime) playerCurrentTime.textContent = formatTime(cyberVideoPlayer.currentTime);
+      }
+    });
+
+    cyberVideoPlayer.addEventListener('play', () => {
+      togglePlayPauseIcons(true);
+    });
+
+    cyberVideoPlayer.addEventListener('pause', () => {
+      togglePlayPauseIcons(false);
+    });
+
+    cyberVideoPlayer.addEventListener('ended', () => {
+      togglePlayPauseIcons(false);
+    });
+  }
+
+  if (playerPlayPauseBtn) {
+    playerPlayPauseBtn.addEventListener('click', () => {
+      if (cyberVideoPlayer.paused) {
+        cyberVideoPlayer.play();
+      } else {
+        cyberVideoPlayer.pause();
+      }
+    });
+  }
+
+  if (playerSeekBar) {
+    playerSeekBar.addEventListener('input', () => {
+      if (cyberVideoPlayer.duration) {
+        const time = (playerSeekBar.value / 100) * cyberVideoPlayer.duration;
+        cyberVideoPlayer.currentTime = time;
+      }
+    });
+  }
+
+  if (playerVolumeBar) {
+    playerVolumeBar.addEventListener('input', () => {
+      cyberVideoPlayer.volume = playerVolumeBar.value;
+      if (cyberVideoPlayer.volume === 0) {
+        toggleMuteIcon(true);
+      } else {
+        toggleMuteIcon(false);
+      }
+    });
+  }
+
+  if (playerMuteBtn) {
+    playerMuteBtn.addEventListener('click', () => {
+      cyberVideoPlayer.muted = !cyberVideoPlayer.muted;
+      toggleMuteIcon(cyberVideoPlayer.muted);
+    });
+  }
+
+  if (playerSpeedSelect) {
+    playerSpeedSelect.addEventListener('change', () => {
+      cyberVideoPlayer.playbackRate = parseFloat(playerSpeedSelect.value);
+    });
+  }
+
+  if (playerFullscreenBtn) {
+    playerFullscreenBtn.addEventListener('click', () => {
+      if (cyberVideoPlayer.requestFullscreen) {
+        cyberVideoPlayer.requestFullscreen();
+      } else if (cyberVideoPlayer.webkitRequestFullscreen) {
+        cyberVideoPlayer.webkitRequestFullscreen();
+      }
+    });
+  }
+
+  function togglePlayPauseIcons(isPlaying) {
+    if (!playerPlayPauseBtn) return;
+    const playIcon = playerPlayPauseBtn.querySelector('.icon-play');
+    const pauseIcon = playerPlayPauseBtn.querySelector('.icon-pause');
+    if (isPlaying) {
+      if (playIcon) playIcon.classList.add('hidden');
+      if (pauseIcon) pauseIcon.classList.remove('hidden');
+    } else {
+      if (playIcon) playIcon.classList.remove('hidden');
+      if (pauseIcon) pauseIcon.classList.add('hidden');
+    }
+  }
+
+  function toggleMuteIcon(isMuted) {
+    if (!playerMuteBtn) return;
+    const volIcon = playerMuteBtn.querySelector('.icon-vol');
+    const mutedIcon = playerMuteBtn.querySelector('.icon-muted');
+    if (isMuted) {
+      if (volIcon) volIcon.classList.add('hidden');
+      if (mutedIcon) mutedIcon.classList.remove('hidden');
+    } else {
+      if (volIcon) volIcon.classList.remove('hidden');
+      if (mutedIcon) mutedIcon.classList.add('hidden');
+    }
+  }
+
+  function formatTime(secs) {
+    if (isNaN(secs) || secs < 0) return '00:00';
+    const m = Math.floor(secs / 60);
+    const s = Math.floor(secs % 60);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+
+  /* ==========================================================================
+     In-App Preview Button Action Handler
+     ========================================================================== */
+  if (previewBtn) {
+    previewBtn.addEventListener('click', async () => {
+      if (!currentMetadata || !selectedFormat) {
+        showToast('SELECT A FORMAT BEFORE PLAYING PREVIEW.', 'error');
+        return;
+      }
+
+      setLoadingState(previewBtn, true);
+
+      try {
+        const streamUrl = `/api/stream?url=${encodeURIComponent(currentMetadata.url)}&formatId=${encodeURIComponent(selectedFormat.formatId)}&type=${encodeURIComponent(selectedFormat.type)}&quality=${encodeURIComponent(selectedFormat.quality)}`;
+
+        if (previewTitle) previewTitle.textContent = currentMetadata.title;
+        if (previewPlayerSection) previewPlayerSection.classList.remove('hidden');
+
+        cyberVideoPlayer.src = streamUrl;
+        cyberVideoPlayer.load();
+        
+        await cyberVideoPlayer.play().catch(e => {
+          console.log('Autoplay prevented or waiting for interaction:', e.message);
+        });
+
+        previewPlayerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast('IN-APP PREVIEW STREAM LOADED.', 'success');
+
+      } catch (err) {
+        showToast(`PREVIEW FAILED: ${err.message}`, 'error');
+      } finally {
+        setLoadingState(previewBtn, false);
+      }
+    });
+  }
+
+  /* ==========================================================================
+     Close Preview & Purge Temporary Cache Action
+     ========================================================================== */
+  if (closePreviewBtn) {
+    closePreviewBtn.addEventListener('click', async () => {
+      if (cyberVideoPlayer) {
+        cyberVideoPlayer.pause();
+        cyberVideoPlayer.removeAttribute('src');
+        cyberVideoPlayer.load();
+      }
+
+      if (previewPlayerSection) {
+        previewPlayerSection.classList.add('hidden');
+      }
+
+      showToast('PREVIEW PLAYER CLOSED & TEMPORARY CACHE PURGED.', 'info');
+
+      try {
+        await fetch('/api/stream/cleanup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: currentMetadata ? currentMetadata.url : null,
+            formatId: selectedFormat ? selectedFormat.formatId : null,
+            type: selectedFormat ? selectedFormat.type : 'video'
+          })
+        });
+      } catch (e) {
+        console.warn('Cache cleanup ping warning:', e.message);
+      }
+    });
+  }
+
   tabVideo.addEventListener('click', () => {
     activeTab = 'video';
     tabVideo.classList.add('active');
@@ -370,7 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
-     Download Stream Handler — Closes Terminal & Shows Big Success Heading
+     Download Stream Handler — Primary Direct Download Functionality (Untouched)
      ========================================================================== */
   downloadBtn.addEventListener('click', async () => {
     if (!currentMetadata || !selectedFormat) {
