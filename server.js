@@ -1,9 +1,14 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const path = require('path');
-const { isValidYoutubeUrl, getVideoMetadata, processDownload, processStream, cleanupPreview } = require('./utils/ytdlp');
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { isValidYoutubeUrl, getVideoMetadata, processDownload, processStream, cleanupPreview } from './utils/ytdlp.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const INITIAL_PORT = parseInt(process.env.PORT, 10) || 3000;
@@ -25,20 +30,25 @@ app.use(
   })
 );
 
-// CORS configuration
+// CORS configuration - Allow all origins for Chrome extension & web app
 app.use(cors());
 
 // Body Parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static frontend files from 'public' folder
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static frontend files from dist directory
+const astroDist = path.join(__dirname, 'dist');
+app.use(express.static(astroDist));
 
-// Rate Limiter: Maximum 30 requests per 1 minute window per IP address
+
+
+
+
+// Rate Limiter: Maximum 60 requests per 1 minute window per IP address
 const apiLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
-  max: 30,
+  max: 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -136,16 +146,39 @@ app.post('/api/stream/cleanup', (req, res) => {
 });
 
 /**
- * POST /api/download
- * Process and stream video/audio file download without timeout (DIRECT DOWNLOAD)
+ * GET /api/download
+ * Direct download link endpoint for browser extensions & direct browser links
  */
-app.post('/api/download', async (req, res) => {
-  // Disable HTTP socket timeout for large 1080p/4K downloads
+app.get('/api/download', async (req, res) => {
   req.setTimeout(0);
   res.setTimeout(0);
 
   try {
-    const { url, formatId, type = 'video', quality = 'best' } = req.body;
+    const { url, formatId, type = 'video', quality = 'best', title } = req.query;
+
+    if (!url || !isValidYoutubeUrl(url)) {
+      return res.status(400).send('Valid YouTube URL is required for download.');
+    }
+
+    await processDownload(url, { formatId, type, quality, title }, res);
+  } catch (err) {
+    console.error('Error processing download GET:', err.message || err);
+    if (!res.headersSent) {
+      return res.status(500).send('Failed to process download request.');
+    }
+  }
+});
+
+/**
+ * POST /api/download
+ * Process and stream video/audio file download without timeout (DIRECT DOWNLOAD)
+ */
+app.post('/api/download', async (req, res) => {
+  req.setTimeout(0);
+  res.setTimeout(0);
+
+  try {
+    const { url, formatId, type = 'video', quality = 'best', title } = req.body;
 
     if (!url || !isValidYoutubeUrl(url)) {
       return res.status(400).json({
@@ -154,7 +187,7 @@ app.post('/api/download', async (req, res) => {
       });
     }
 
-    await processDownload(url, { formatId, type, quality }, res);
+    await processDownload(url, { formatId, type, quality, title }, res);
   } catch (err) {
     console.error('Error processing download:', err.message || err);
     if (!res.headersSent) {
@@ -166,10 +199,37 @@ app.post('/api/download', async (req, res) => {
   }
 });
 
-// Fallback route: serve index.html
+// Fallback route: serve 404 page for unmatched routes
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  const page404Html = path.join(astroDist, '404.html');
+  const page404Dir = path.join(astroDist, '404', 'index.html');
+  const fallbackIndex = path.join(astroDist, 'index.html');
+
+  if (fs.existsSync(page404Html)) {
+    return res.status(404).sendFile(page404Html);
+  } else if (fs.existsSync(page404Dir)) {
+    return res.status(404).sendFile(page404Dir);
+  } else if (fs.existsSync(fallbackIndex)) {
+    return res.sendFile(fallbackIndex);
+  }
+  return res.status(404).send('404 Page Not Found');
 });
+
+// Express Global Error Handler (500 Internal Error)
+app.use((err, req, res, next) => {
+  console.error('Unhandled Server Error:', err);
+  const page500Html = path.join(astroDist, '500.html');
+  const page500Dir = path.join(astroDist, '500', 'index.html');
+  if (fs.existsSync(page500Html)) {
+    return res.status(500).sendFile(page500Html);
+  } else if (fs.existsSync(page500Dir)) {
+    return res.status(500).sendFile(page500Dir);
+  }
+  return res.status(500).send('500 Internal Server Error');
+});
+
+
+
 
 // Resilient Server Startup
 function startServer(portAttempt) {

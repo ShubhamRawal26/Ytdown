@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="Privacy Policy - Download Yt Video" 
+  description="Read the Privacy Policy of downloadytvideo.com. Learn how we respect your privacy with zero user tracking, zero data selling, and ad-free security."
+>
+  <Header />
+
+  <main class="flex-1 py-14 sm:py-20">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      
+      <div class="mb-10 text-center sm:text-left border-b border-black/10 dark:border-white/10 pb-8">
+        <span class="inline-block rounded-full bg-red-500/10 text-[#ff0000] px-3.5 py-1 text-xs font-mono font-bold mb-3">
+          Legal & Privacy
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0f0f0f] dark:text-white">
+          Privacy Policy
+        </h1>
+        <p class="mt-3 text-sm font-mono text-[#606060] dark:text-[#aaaaaa]">
+          Last Updated: August 18, 2026
+        </p>
+      </div>
+
+      <div class="space-y-8 text-sm sm:text-base text-[#606060] dark:text-[#aaaaaa] leading-relaxed">
+        
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">1. Introduction</h2>
+          <p>
+            Welcome to <strong>downloadytvideo.com</strong>. We respect your privacy and are committed to protecting any information processed while using our YouTube video downloader web application. This Privacy Policy explains how our service operates, what data is handled, and your rights as a user.
+          </p>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">2. No Personal Data Collection</h2>
+          <p>
+            downloadytvideo.com operates as an anonymous online utility tool. 
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>We <strong>do not require user registration</strong> or account creation.</li>
+            <li>We <strong>do not collect names, email addresses, phone numbers</strong>, or payment details.</li>
+            <li>We <strong>do not store your downloaded files</strong> on our web servers after processing completes.</li>
+          </ul>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">3. Server Logs & Processing</h2>
+          <p>
+            When you paste a video URL to download, our servers temporarily parse the link using open-source tools (yt-dlp) to extract valid MP4 video or MP3 audio streams. Server logs may temporarily record standard network headers (such as IP address and user-agent) strictly for rate-limiting, security defense against DDoS attacks, and system diagnostics. These temporary logs are automatically purged on a regular basis.
+          </p>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">4. Cookies & Local Storage</h2>
+          <p>
+            We do not use third-party tracking cookies or advertising pixels. We utilize standard browser `localStorage` solely to save your UI preferences (such as Light or Dark theme mode). This data stays locally in your web browser and is never sent to our servers.
+          </p>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">5. Third-Party Links</h2>
+          <p>
+            Our website may contain links to external platforms such as YouTube. We are not responsible for the privacy practices or content of third-party websites. We encourage you to review their respective privacy policies.
+          </p>
+        </section>
+
+        <section class="p-6 rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 apple-card-hover space-y-3">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white">6. Contact Us</h2>
+          <p>
+            If you have any questions regarding this Privacy Policy, please feel free to reach out to us via our <a href="/contact-us" class="text-[#ff0000] underline font-semibold">Contact Us</a> page.
+          </p>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,22 +1,26 @@
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-const sanitize = require('sanitize-filename');
-const { spawn, execFile } = require('child_process');
-const util = require('util');
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import sanitize from 'sanitize-filename';
+import { spawn, execFile } from 'child_process';
+import util from 'util';
+import YTDLPWrap from 'yt-dlp-wrap';
+import ffmpegStatic from 'ffmpeg-static';
+import { fileURLToPath } from 'url';
+import https from 'https';
+import http from 'http';
+
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const execFileAsync = util.promisify(execFile);
-const YTDLP = require('yt-dlp-wrap').default;
+const YTDLP = YTDLPWrap.default || YTDLPWrap;
 
 // Check for ffmpeg-static binary
 let ffmpegExecutable = null;
-try {
-  const ffmpegStatic = require('ffmpeg-static');
-  if (ffmpegStatic && fs.existsSync(ffmpegStatic)) {
-    ffmpegExecutable = ffmpegStatic;
-    console.log('FFmpeg static binary detected at:', ffmpegExecutable);
-  }
-} catch (e) {
-  console.log('ffmpeg-static package not found, using system ffmpeg if available.');
+if (ffmpegStatic && fs.existsSync(ffmpegStatic)) {
+  ffmpegExecutable = ffmpegStatic;
+  console.log('FFmpeg static binary detected at:', ffmpegExecutable);
 }
 
 // Directories
@@ -25,6 +29,7 @@ const BIN_DIR = path.join(DOWNLOADS_DIR, 'bin');
 const IS_WINDOWS = process.platform === 'win32';
 const BIN_NAME = IS_WINDOWS ? 'yt-dlp.exe' : 'yt-dlp';
 const BIN_PATH = path.join(BIN_DIR, BIN_NAME);
+
 
 if (!fs.existsSync(DOWNLOADS_DIR)) {
   fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
@@ -306,32 +311,42 @@ async function processDownload(url, formatOptions, res) {
 
   await runProcess(execPath, args);
 
-  if (!fs.existsSync(tempFilePath)) {
+  let finalFilePath = tempFilePath;
+  if (!fs.existsSync(finalFilePath) && fs.existsSync(`${tempFilePath}.mp4`)) {
+    finalFilePath = `${tempFilePath}.mp4`;
+  }
+
+  if (!fs.existsSync(finalFilePath)) {
     throw new Error('Downloaded file could not be generated on server.');
   }
 
-  let downloadFilename = `video_${fileId}.${fileExt}`;
-  try {
-    const meta = await getVideoMetadata(url);
-    const safeTitle = sanitize(meta.title).trim() || 'video';
+  let downloadFilename = `youtube_video_${fileId}.${fileExt}`;
+  if (formatOptions.title) {
+    const safeTitle = sanitize(formatOptions.title).trim() || 'youtube_video';
     downloadFilename = `${safeTitle}.${fileExt}`;
-  } catch (err) {
-    // fallback
+  } else {
+    try {
+      const meta = await getVideoMetadata(url);
+      const safeTitle = sanitize(meta.title).trim() || 'youtube_video';
+      downloadFilename = `${safeTitle}.${fileExt}`;
+    } catch (err) {
+      // fallback
+    }
   }
 
-  const stat = fs.statSync(tempFilePath);
+  const stat = fs.statSync(finalFilePath);
   const mimeType = type === 'audio' ? (fileExt === 'mp3' ? 'audio/mpeg' : 'audio/mp4') : 'video/mp4';
 
   res.setHeader('Content-Type', mimeType);
   res.setHeader('Content-Length', stat.size);
   res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(downloadFilename)}"; filename*=UTF-8''${encodeURIComponent(downloadFilename)}`);
 
-  const readStream = fs.createReadStream(tempFilePath);
+  const readStream = fs.createReadStream(finalFilePath);
 
   const cleanup = () => {
-    fs.unlink(tempFilePath, (err) => {
+    fs.unlink(finalFilePath, (err) => {
       if (err && err.code !== 'ENOENT') {
-        console.error('Failed to clean up temp file:', tempFilePath, err);
+        console.error('Failed to clean up temp file:', finalFilePath, err);
       }
     });
   };
@@ -349,12 +364,10 @@ async function processDownload(url, formatOptions, res) {
   readStream.pipe(res);
 }
 
-const https = require('https');
-const http = require('http');
-
 /**
  * Obtain direct HTTPS stream URL from YouTube in ~0.5s for any resolution (4K, 2K, 1080p, 720p, 480p, 360p)
  */
+
 async function getDirectStreamUrl(url, formatId) {
   const cleanUrl = url.trim();
   const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
@@ -506,10 +519,11 @@ function cleanupPreview(url, formatId, type) {
   }
 }
 
-module.exports = {
+export {
   isValidYoutubeUrl,
   getVideoMetadata,
   processDownload,
   processStream,
   cleanupPreview
 };
+

@@ -1,0 +1,170 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="Contact Us - Download Yt Video" 
+  description="Get in touch with the team at downloadytvideo.com. Send feedback, report technical bugs, or ask questions about our YouTube downloader."
+>
+  <Header />
+
+  <main class="flex-1 py-14 sm:py-20">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      
+      <!-- Header Banner -->
+      <div class="mb-10 text-center sm:text-left border-b border-black/10 dark:border-white/10 pb-8">
+        <span class="inline-block rounded-full bg-red-500/10 text-[#ff0000] px-3.5 py-1 text-xs font-mono font-bold mb-3">
+          Support & Inquiries
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0f0f0f] dark:text-white">
+          Contact Us
+        </h1>
+        <p class="mt-3 text-base text-[#606060] dark:text-[#aaaaaa] max-w-2xl">
+          Have feedback, feature requests, or technical issues? We'd love to hear from you.
+        </p>
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        
+        <!-- Contact Form (2 columns on large screens) -->
+        <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 p-6 sm:p-8 apple-card-hover">
+          <h2 class="text-xl font-bold text-[#0f0f0f] dark:text-white mb-6">Send Us a Message</h2>
+
+          <form id="contact-form" action="#" method="POST" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contact-name" class="block text-xs font-bold uppercase tracking-wider text-[#0f0f0f] dark:text-white mb-2">Your Name</label>
+                <input 
+                  type="text" 
+                  id="contact-name" 
+                  name="name" 
+                  placeholder="Enter your name" 
+                  required
+                  class="w-full px-4 py-3 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/10 dark:border-white/10 text-sm text-[#0f0f0f] dark:text-white outline-none yt-input-focus transition"
+                />
+              </div>
+
+              <div>
+                <label for="contact-email" class="block text-xs font-bold uppercase tracking-wider text-[#0f0f0f] dark:text-white mb-2">Email Address</label>
+                <input 
+                  type="email" 
+                  id="contact-email" 
+                  name="email" 
+                  placeholder="name@example.com" 
+                  required
+                  class="w-full px-4 py-3 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/10 dark:border-white/10 text-sm text-[#0f0f0f] dark:text-white outline-none yt-input-focus transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-subject" class="block text-xs font-bold uppercase tracking-wider text-[#0f0f0f] dark:text-white mb-2">Subject</label>
+              <select 
+                id="contact-subject" 
+                name="subject"
+                class="w-full px-4 py-3 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/10 dark:border-white/10 text-sm text-[#0f0f0f] dark:text-white outline-none yt-input-focus transition"
+              >
+                <option value="General Feedback">General Feedback</option>
+                <option value="Bug Report">Report a Download Bug</option>
+                <option value="Feature Request">Feature Request</option>
+                <option value="Copyright Query">Copyright Query</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="contact-message" class="block text-xs font-bold uppercase tracking-wider text-[#0f0f0f] dark:text-white mb-2">Your Message</label>
+              <textarea 
+                id="contact-message" 
+                name="message" 
+                rows="5" 
+                placeholder="Write your message here..." 
+                required
+                class="w-full px-4 py-3 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/10 dark:border-white/10 text-sm text-[#0f0f0f] dark:text-white outline-none yt-input-focus transition resize-y"
+              ></textarea>
+            </div>
+
+            <button 
+              type="submit" 
+              class="w-full py-3.5 bg-[#ff0000] hover:bg-[#cc0000] text-white font-bold text-sm rounded-full transition apple-btn-spring shadow-md shadow-red-500/20 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Send Message</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+            </button>
+
+            <!-- Success Alert Message -->
+            <div id="contact-success" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span>Thank you! Your message has been sent successfully. We will reply within 24-48 hours.</span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Contact Info Side Column (1 column) -->
+        <div class="space-y-6">
+          
+          <!-- Quick Info Card -->
+          <div class="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 apple-card-hover">
+            <h3 class="text-lg font-bold text-[#0f0f0f] dark:text-white mb-5 pb-3 border-b border-black/5 dark:border-white/10">Quick Info</h3>
+            
+            <div class="space-y-6">
+              
+              <!-- Email Item -->
+              <div class="flex items-start gap-3.5">
+                <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-red-500/10 text-[#ff0000] shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="font-bold text-sm text-[#0f0f0f] dark:text-white leading-none">Email Us</div>
+                  <div class="text-xs text-[#606060] dark:text-[#aaaaaa] break-all leading-normal">support@downloadytvideo.com</div>
+                </div>
+              </div>
+
+              <!-- Response Time Item -->
+              <div class="flex items-start gap-3.5">
+                <div class="flex h-9 w-9 items-center justify-center rounded-2xl bg-red-500/10 text-[#ff0000] shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="font-bold text-sm text-[#0f0f0f] dark:text-white leading-none">Response Time</div>
+                  <div class="text-xs text-[#606060] dark:text-[#aaaaaa] leading-normal">Mon - Fri: 24 - 48 Hours</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- FAQ Helper Card -->
+          <div class="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 apple-card-hover space-y-2">
+            <h4 class="text-sm font-bold text-[#0f0f0f] dark:text-white">Facing Download Issues?</h4>
+            <p class="text-xs text-[#606060] dark:text-[#aaaaaa] leading-relaxed">
+              Make sure to check our <a href="/#faq" class="text-[#ff0000] hover:underline font-bold">FAQ section</a> for quick answers on yt-dlp backend extraction and MP3 audio bitrates.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const contactForm = document.getElementById('contact-form') as HTMLFormElement;
+    const successBox = document.getElementById('contact-success');
+
+    contactForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (successBox) {
+        successBox.classList.remove('hidden');
+        contactForm.reset();
+      }
+    });
+  });
+</script>

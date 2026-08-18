@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  keywords?: string;
+  ogImage?: string;
+}
+
+const {
+  title = "Download YT Video Free Online - Download YT Video in 4K, MP4 & MP3",
+  description = "Want to download yt video from link? Use our fast, free online tool to download yt video in 4K, 1080p HD MP4, convert download yt video to mp3 audio, or grab thumbnails instantly.",
+  canonicalUrl = "https://downloadytvideo.com",
+  keywords = "download yt video, how to download yt video, download yt video from link, download yt video by link, download yt video with link, download yt video link, download yt video from url, download yt video mp3, download yt video to mp3, download yt video in mp3, download yt video as mp3, download yt video audio, download yt video to audio, download yt video mp4, download yt video to mp4, download yt video as mp4, download yt video hd, download yt video 1080p, download yt video 4k, download yt video in 4k, download yt video clip, download yt video trim, download yt video thumbnail, download yt video online, download yt video free",
+  ogImage = "https://downloadytvideo.com/og-image.png"
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="theme-color" content="#ff0000" />
+
+    <!-- Sitemap Index Link -->
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Anti-Flicker & Theme Initialization Script -->
+    <script is:inline>
+      (function() {
+        const storedTheme = localStorage.getItem('yt_theme');
+        const userMedia = window.matchMedia('(prefers-color-scheme: dark)');
+        if (storedTheme === 'dark' || (!storedTheme && userMedia.matches)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+
+    <!-- Cache-Busted Favicons & Web Manifest -->
+    <link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96" />
+    <link rel="icon" type="image/png" href="/web-app-manifest-192x192.png?v=2" sizes="192x192" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <meta name="apple-mobile-web-app-title" content="Download Yt Video" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Download YT Video" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#f9f9f9] dark:bg-[#0f0f0f] text-[#0f0f0f] dark:text-[#f1f1f1] selection:bg-red-600 selection:text-white transition-colors duration-300">
+    <slot />
+  </body>
+</html>

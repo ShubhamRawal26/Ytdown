@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Configure Tailwind v4 selector-based Dark Mode variant (.dark class on <html>) */
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --yt-red: #ff0000;
+    --yt-red-hover: #cc0000;
+    --yt-red-glow: rgba(255, 0, 0, 0.25);
+    
+    --canvas-bg: #f9f9f9;
+    --card-bg: #ffffff;
+    --card-hover-bg: #f2f2f2;
+    --text-primary: #0f0f0f;
+    --text-secondary: #606060;
+    --border-color: rgba(0, 0, 0, 0.08);
+    --frosted-header: rgba(255, 255, 255, 0.85);
+  }
+
+  .dark {
+    --yt-red: #ff0000;
+    --yt-red-hover: #ff3333;
+    --yt-red-glow: rgba(255, 0, 0, 0.35);
+
+    --canvas-bg: #0f0f0f;
+    --card-bg: #181818;
+    --card-hover-bg: #222222;
+    --text-primary: #f1f1f1;
+    --text-secondary: #aaaaaa;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --frosted-header: rgba(15, 15, 15, 0.85);
+  }
+
+  body {
+    background-color: var(--canvas-bg);
+    color: var(--text-primary);
+    font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.015em;
+    transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Apple Frosted Glass Header */
+.apple-glass-header {
+  background-color: var(--frosted-header);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Apple Smooth Hover Lift & Shadow */
+.apple-card-hover {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.3s ease;
+}
+
+.apple-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.12);
+}
+
+.dark .apple-card-hover:hover {
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 0, 0, 0.15);
+}
+
+/* Springy Micro-interactions on Buttons */
+.apple-btn-spring {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              background-color 0.2s ease, 
+              box-shadow 0.2s ease;
+}
+
+.apple-btn-spring:active {
+  transform: scale(0.95);
+}
+
+/* Red YouTube Glow Input Focus */
+.yt-input-focus:focus-within {
+  box-shadow: 0 0 0 3px var(--yt-red-glow), 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-color: var(--yt-red);
+}
+
+/* Keyframe Pulsing & Shimmer */
+@keyframes redPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.1); }
+}
+
+.animate-red-pulse {
+  animation: redPulse 2s infinite ease-in-out;
+}

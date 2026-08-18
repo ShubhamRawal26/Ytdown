@@ -1,0 +1,343 @@
+/* ==========================================================================
+   YouTube Downloader Pro — Extension Content Script Styles
+   ========================================================================== */
+
+/* Injected Button on YouTube Page */
+.yt-downloader-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #FF0000 0%, #E60000 100%);
+  color: #FFFFFF !important;
+  font-family: "Roboto", "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(255, 0, 0, 0.35);
+  margin-left: 8px;
+  margin-right: 8px;
+  vertical-align: middle;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+
+.yt-downloader-ext-btn:hover {
+  background: linear-gradient(135deg, #E60000 0%, #CC0000 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 0, 0, 0.45);
+}
+
+.yt-downloader-ext-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* Modal Overlay Backdrop */
+.ytd-ext-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 15, 15, 0.7);
+  backdrop-filter: blur(8px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal Card */
+.ytd-ext-modal {
+  background: #FFFFFF;
+  color: #0F0F0F;
+  width: 100%;
+  max-width: 640px;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  font-family: "Roboto", "Inter", sans-serif;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+[dark] .ytd-ext-modal,
+html[dark] .ytd-ext-modal {
+  background: #1F1F1F;
+  color: #FFFFFF;
+}
+
+.ytd-ext-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.ytd-ext-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #FF0000;
+}
+
+.ytd-ext-close-btn {
+  background: rgba(0, 0, 0, 0.06);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #606060;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.ytd-ext-close-btn:hover {
+  background: #FF0000;
+  color: #FFFFFF;
+}
+
+/* Preview Box */
+.ytd-ext-preview {
+  display: flex;
+  gap: 16px;
+  background: #F8F9FA;
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+
+[dark] .ytd-ext-preview {
+  background: #2A2A2A;
+}
+
+.ytd-ext-thumb {
+  width: 140px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.ytd-ext-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ytd-ext-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ytd-ext-author {
+  font-size: 12px;
+  color: #606060;
+  font-weight: 500;
+}
+
+[dark] .ytd-ext-author {
+  color: #AAAAAA;
+}
+
+/* Format Option Pills */
+.ytd-ext-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #E5E5E5;
+  padding-bottom: 8px;
+}
+
+.ytd-ext-tab {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  color: #606060;
+  cursor: pointer;
+  border-radius: 20px;
+}
+
+.ytd-ext-tab.active {
+  background: rgba(255, 0, 0, 0.1);
+  color: #FF0000;
+}
+
+.ytd-ext-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ytd-ext-option {
+  border: 2px solid #E5E5E5;
+  background: #FFFFFF;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+[dark] .ytd-ext-option {
+  background: #272727;
+  border-color: #383838;
+}
+
+.ytd-ext-option.selected {
+  border-color: #FF0000;
+  background: rgba(255, 0, 0, 0.08);
+}
+
+.ytd-ext-opt-res {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F0F0F;
+  margin-bottom: 4px;
+}
+
+[dark] .ytd-ext-opt-res {
+  color: #FFFFFF;
+}
+
+.ytd-ext-option.selected .ytd-ext-opt-res {
+  color: #FF0000;
+}
+
+.ytd-ext-opt-meta {
+  font-size: 11px;
+  color: #606060;
+}
+
+/* Action Bar */
+.ytd-ext-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.ytd-ext-btn-download {
+  flex: 1;
+  background: linear-gradient(135deg, #FF0000 0%, #E60000 100%);
+  color: #FFFFFF;
+  border: none;
+  padding: 14px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ytd-ext-btn-download:hover {
+  background: linear-gradient(135deg, #E60000 0%, #CC0000 100%);
+}
+
+.ytd-ext-btn-download svg,
+.ytd-ext-btn-website svg {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  flex-shrink: 0 !important;
+}
+
+.ytd-ext-btn-website {
+  background: #FFFFFF;
+  border: 2px solid #0F0F0F;
+  color: #0F0F0F;
+  padding: 14px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[dark] .ytd-ext-btn-website {
+  background: #272727;
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.ytd-ext-btn-website:hover {
+  border-color: #FF0000;
+  color: #FF0000;
+}
+
+.ytd-ext-btn-preview {
+  background: #FFFFFF;
+  border: 2px solid #FF0000;
+  color: #FF0000;
+  padding: 14px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.ytd-ext-btn-preview:hover {
+  background: rgba(255, 0, 0, 0.08);
+}
+
+.auto-tag {
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255, 0, 0, 0.12);
+  color: #FF0000;
+  padding: 3px 8px;
+  border-radius: 12px;
+  margin-left: 8px;
+}
+
+.ytd-ext-progress {
+  margin-top: 14px;
+  background: #E5E5E5;
+  border-radius: 8px;
+  height: 6px;
+  overflow: hidden;
+  display: none;
+}
+
+.ytd-ext-progress-fill {
+  background: #FF0000;
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease;
+}

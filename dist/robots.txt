@@ -1,0 +1,8 @@
+# robots.txt for https://downloadytvideo.com
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Host & Official Astro Sitemap Index
+Host: https://downloadytvideo.com
+Sitemap: https://downloadytvideo.com/sitemap-index.xml

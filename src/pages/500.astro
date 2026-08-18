@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="500 - Server Error | Download Yt Video" 
+  description="An internal server error occurred on downloadytvideo.com. Please try refreshing the page or try again in a few moments."
+>
+  <Header />
+
+  <main class="flex-1 flex items-center justify-center py-20 px-4">
+    <div class="max-w-md w-full text-center space-y-6">
+      
+      <!-- Big Animated 500 Badge -->
+      <div class="inline-flex items-center justify-center h-24 w-24 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-500 mx-auto shadow-lg shadow-amber-500/10">
+        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+      </div>
+
+      <div class="space-y-2">
+        <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-500 text-xs font-mono font-bold uppercase tracking-wider">
+          Error 500
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0f0f0f] dark:text-white tracking-tight">
+          Internal Server Error
+        </h1>
+        <p class="text-sm text-[#606060] dark:text-[#aaaaaa] leading-relaxed">
+          Something went wrong while processing your request. Our backend server is attempting to auto-recover.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button 
+          onclick="window.location.reload()" 
+          class="w-full sm:w-auto px-7 py-3 bg-[#ff0000] hover:bg-[#cc0000] text-white font-bold text-sm rounded-full transition apple-btn-spring shadow-md shadow-red-500/20 flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Refresh Page</span>
+        </button>
+
+        <a 
+          href="/" 
+          class="w-full sm:w-auto px-6 py-3 bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-[#0f0f0f] dark:text-white font-semibold text-sm rounded-full transition apple-btn-spring"
+        >
+          Back to Home
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

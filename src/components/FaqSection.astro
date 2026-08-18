@@ -1,0 +1,102 @@
+---
+const faqs = [
+  {
+    q: "How do I fully download a video from YouTube?",
+    a: "To fully download a video from YouTube, copy the video link from YouTube, paste it into the search box on downloadytvideo.com, select your desired quality (4K, 1080p, 720p MP4), and click the 'Download' button to save the entire video file permanently to your device."
+  },
+  {
+    q: "How to download YouTube videos for free in 2026 without paying?",
+    a: "You can download YouTube videos completely free without paying for YouTube Premium by using downloadytvideo.com. Simply paste any video link into our free web downloader to extract high quality MP4 video or MP3 audio streams without any subscription or account creation."
+  },
+  {
+    q: "How to download YouTube video with yt-dlp or using yt-dlp?",
+    a: "downloadytvideo.com is powered by an optimized ytdlp backend engine. You don't need to learn command line terminal commands—our web interface automatically executes ytdlp server-side to extract 4K/1080p video, 320kbps MP3 audio, and subtitles directly through your browser."
+  },
+  {
+    q: "What to add to download a YouTube video from link?",
+    a: "You can simply copy the YouTube video link and paste it into the input box on downloadytvideo.com. Alternatively, click the 'Paste' button on our site to auto-detect YouTube URLs copied to your clipboard."
+  },
+  {
+    q: "How to download audio from a yt video to MP3?",
+    a: "To download audio from a YouTube video, paste the video link into downloadytvideo.com, click on the 'Audio (MP3)' format tab, and choose your preferred bitrate (320kbps studio quality, 256kbps, or 128kbps) to download the audio track."
+  },
+  {
+    q: "How to download YouTube videos without installing apps or software?",
+    a: "You can download videos directly through your web browser on downloadytvideo.com without installing third-party apps, APKs, software programs, or browser extensions. It works seamlessly on iOS Safari, Android Chrome, macOS, and Windows."
+  },
+  {
+    q: "Which YouTube downloader is working best in 2026?",
+    a: "downloadytvideo.com is one of the best working online YouTube downloaders in 2026. It features a clean, ad-free Apple design interface, instant URL analysis, 4K 60fps video quality, 320kbps MP3 conversion, and caption downloads."
+  },
+  {
+    q: "Can YouTube videos still be downloaded permanently to my device?",
+    a: "Yes! Downloading a video through downloadytvideo.com saves the MP4 or MP3 file directly to your computer's Downloads folder or phone's Files/Camera Roll, allowing you to store and watch it offline permanently."
+  },
+  {
+    q: "What are the benefits of downloading YouTube videos?",
+    a: "Downloading videos allows you to watch content offline without an active internet connection, saves expensive mobile data, prevents video buffering during travel, and lets you archive educational lectures, tutorials, and music for personal offline use."
+  },
+  {
+    q: "How to download videos from YouTube which are not easily downloadable?",
+    a: "Our ytdlp powered core parses public video manifests directly, allowing you to bypass browser playback restrictions and download public HD/4K video streams safely and reliably."
+  },
+  {
+    q: "How to download YouTube video thumbnail images in HD?",
+    a: "Paste the YouTube video link on downloadytvideo.com, select the 'HD Cover Art' tab, and click 'Download Max Resolution HD Cover' to save full 4K/1080p video thumbnail graphics."
+  },
+  {
+    q: "How can I download YouTube Shorts and video clips?",
+    a: "Our downloader fully supports YouTube Shorts and video clips. Paste the 9:16 Shorts link into the input box to download high definition vertical MP4 videos with zero watermarks."
+  }
+];
+
+const schemaJson = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(faq => ({
+    "@type": "Question",
+    "name": faq.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": faq.a
+    }
+  }))
+});
+---
+
+<section class="py-16 bg-[#f9f9f9] dark:bg-[#0f0f0f] border-b border-black/10 dark:border-white/10 transition-colors duration-300">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <span class="inline-block rounded-full bg-red-500/10 text-[#ff0000] px-4 py-1 text-xs font-mono font-bold mb-3">
+        People Also Ask (SEO FAQ)
+      </span>
+      <h2 class="text-3xl font-bold tracking-tight text-[#0f0f0f] dark:text-white sm:text-4xl">
+        Frequently Asked Questions
+      </h2>
+      <p class="mt-3 text-base text-[#606060] dark:text-[#aaaaaa]">
+        Comprehensive answers on how to download YouTube videos, MP3 audio, Shorts, and yt-dlp usage.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      {faqs.map(faq => (
+        <details class="group rounded-3xl bg-white dark:bg-[#181818] border border-black/5 dark:border-white/10 p-6 apple-card-hover transition [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer items-center justify-between gap-2 font-bold text-[#0f0f0f] dark:text-white">
+            <span class="text-base sm:text-lg">{faq.q}</span>
+            <span class="shrink-0 rounded-full bg-[#f9f9f9] dark:bg-white/10 p-1.5 text-[#0f0f0f] dark:text-white transition group-open:-rotate-180">
+              <svg class="h-4 w-4 text-[#ff0000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </span>
+          </summary>
+          <p class="mt-4 text-sm text-[#606060] dark:text-[#aaaaaa] leading-relaxed">
+            {faq.a}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+
+  <!-- Schema.org JSON-LD FAQPage -->
+  <script type="application/ld+json" set:html={schemaJson}></script>
+</section>

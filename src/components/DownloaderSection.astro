@@ -1,0 +1,373 @@
+---
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  defaultCategory?: string;
+}
+
+const {
+  headline = "Download YT Video in 4K & High Quality MP3",
+  subheadline = "Paste any video link below to extract high-speed 4K/1080p video, 320kbps audio, subtitles, or HD cover art instantly — completely free with zero ads.",
+  defaultCategory = "all"
+} = Astro.props;
+---
+
+<section id="downloader" class="relative overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-black/10 dark:border-white/10 bg-white dark:bg-[#0f0f0f] transition-colors duration-300">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+    
+    <!-- YouTube Red + Apple SF Pill Badge -->
+    <div class="inline-flex items-center gap-2 rounded-full border border-red-500/20 bg-red-500/10 dark:bg-red-500/20 px-4 py-1.5 text-xs font-semibold text-[#ff0000] mb-6">
+      <span class="flex h-2.5 w-2.5 rounded-full bg-[#ff0000] animate-red-pulse"></span>
+      <span class="font-mono text-[11px] uppercase tracking-wider">Engine v2.5</span>
+      <span class="text-red-500/30">|</span>
+      <span>No Registration • High Bitrate • Free Forever</span>
+    </div>
+
+    <!-- Fluid Responsive Hero Headline -->
+    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0f0f0f] dark:text-white leading-tight sm:leading-none mb-4">
+      {headline}
+    </h1>
+
+    <p class="text-base sm:text-lg text-[#606060] dark:text-[#aaaaaa] max-w-2xl mx-auto mb-10 leading-relaxed">
+      {subheadline}
+    </p>
+
+    <!-- Downloader Input Box (YouTube Red Focus & Apple Pill) -->
+    <div class="mx-auto max-w-3xl">
+      <form id="yt-downloader-form" action="#" method="POST" class="relative rounded-full bg-[#f9f9f9] dark:bg-[#181818] p-2 border border-black/10 dark:border-white/15 yt-input-focus transition-all">
+        <div class="flex flex-col sm:flex-row items-center gap-2">
+          
+          <!-- Input Field Container -->
+          <div class="relative flex-1 w-full flex items-center">
+            <label for="yt-url-input" class="sr-only">YouTube Video URL</label>
+            <div class="absolute left-4 text-[#606060] dark:text-[#aaaaaa] pointer-events-none" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+              </svg>
+            </div>
+            
+            <input 
+              type="url" 
+              id="yt-url-input" 
+              name="url"
+              placeholder="Paste YouTube URL (e.g. https://www.youtube.com/watch?v=...)" 
+              class="w-full pl-12 pr-24 py-3 text-sm sm:text-base text-[#0f0f0f] dark:text-white bg-transparent outline-none placeholder-[#606060] dark:placeholder-[#aaaaaa]"
+              autocomplete="off"
+              required
+            />
+
+            <!-- Paste Button with Vector Icon -->
+            <button 
+              type="button" 
+              id="paste-btn" 
+              class="absolute right-2 flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0f0f0f] dark:text-white bg-white dark:bg-[#282828] border border-black/10 dark:border-white/10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition apple-btn-spring"
+              title="Paste from clipboard"
+            >
+              <svg class="w-3.5 h-3.5 text-[#ff0000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+              <span>Paste</span>
+            </button>
+          </div>
+
+          <!-- YouTube Red Action CTA Button -->
+          <button 
+            type="submit" 
+            id="fetch-btn" 
+            class="w-full sm:w-auto px-8 py-3 bg-[#ff0000] hover:bg-[#cc0000] text-white font-bold text-sm sm:text-base rounded-full transition apple-btn-spring flex items-center justify-center gap-2 shrink-0 shadow-md shadow-red-500/20"
+          >
+            <span>Download</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Error Message -->
+      <div id="error-box" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/40 text-red-700 dark:text-red-400 text-xs sm:text-sm font-medium text-left flex items-center gap-2" role="alert">
+        <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="error-message">Invalid URL</span>
+      </div>
+
+      <!-- Loading State (ARIA live region) -->
+      <div id="loading-box" class="hidden mt-8 p-8 rounded-3xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 apple-card-hover text-center" role="status" aria-live="polite">
+        <div class="inline-flex items-center justify-center p-3 rounded-full bg-red-500/10 border border-red-500/20 mb-3 animate-spin">
+          <svg class="w-6 h-6 text-[#ff0000]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+        </div>
+        <div class="text-sm font-bold text-[#0f0f0f] dark:text-white">Extracting High Quality Streams...</div>
+        <p class="text-xs text-[#606060] dark:text-[#aaaaaa] mt-1 font-mono">Analyzing video bitrates, audio formats & captions</p>
+      </div>
+
+      <!-- Results Display Container -->
+      <div id="result-box" class="hidden mt-8 text-left"></div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('yt-downloader-form') as HTMLFormElement;
+    const urlInput = document.getElementById('yt-url-input') as HTMLInputElement;
+    const pasteBtn = document.getElementById('paste-btn');
+    const errorBox = document.getElementById('error-box');
+    const errorMessage = document.getElementById('error-message');
+    const loadingBox = document.getElementById('loading-box');
+    const resultBox = document.getElementById('result-box');
+
+    // Clipboard Paste Handler
+    pasteBtn?.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          urlInput.value = text.trim();
+          urlInput.focus();
+        }
+      } catch (err) {
+        console.warn('Clipboard read failed:', err);
+      }
+    });
+
+    // Form Submit Handler
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await handleFetch();
+    });
+
+    const handleFetch = async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        showError('Please paste or enter a valid YouTube video URL.');
+        return;
+      }
+
+      hideError();
+      showLoading();
+      resultBox?.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+        hideLoading();
+
+        if (!data.success || !data.data) {
+          showError(data.error || 'Failed to analyze YouTube video. Please try again.');
+          return;
+        }
+
+        renderResults(data.data, url);
+      } catch (err) {
+        hideLoading();
+        showError('Network error connecting to backend API server. Make sure server is running.');
+      }
+    };
+
+    function showError(msg: string) {
+      if (errorBox && errorMessage) {
+        errorMessage.textContent = msg;
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function hideError() {
+      errorBox?.classList.add('hidden');
+    }
+
+    function showLoading() {
+      loadingBox?.classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      loadingBox?.classList.add('hidden');
+    }
+
+    function formatDuration(seconds: number) {
+      if (!seconds) return 'N/A';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function formatViews(count: number) {
+      if (!count) return 'N/A';
+      if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M views';
+      if (count >= 1000) return (count / 1000).toFixed(1) + 'K views';
+      return count + ' views';
+    }
+
+    function renderResults(info: any, videoUrl: string) {
+      if (!resultBox) return;
+
+      resultBox.innerHTML = `
+        <div class="rounded-3xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 p-5 sm:p-7 apple-card-hover transition-colors duration-300">
+          
+          <!-- Video Header Metadata -->
+          <div class="flex flex-col md:flex-row gap-6 items-start">
+            <div class="relative w-full md:w-64 rounded-2xl overflow-hidden bg-black border border-black/5 dark:border-white/10 shrink-0 aspect-video">
+              <img src="${info.thumbnail}" alt="${info.title}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-2 right-2 bg-black/80 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded-full backdrop-blur-xs">
+                ${formatDuration(info.duration)}
+              </span>
+            </div>
+
+            <div class="flex-1 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded-full bg-red-500/10 text-[#ff0000]">YouTube</span>
+                <span class="text-xs font-mono text-[#606060] dark:text-[#aaaaaa]">${formatViews(info.view_count)}</span>
+              </div>
+
+              <h2 class="text-lg sm:text-xl font-bold text-[#0f0f0f] dark:text-white line-clamp-2 leading-snug">${info.title}</h2>
+              <p class="text-xs text-[#606060] dark:text-[#aaaaaa] flex items-center gap-1.5 font-medium">
+                <svg class="w-4 h-4 text-[#ff0000]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                Channel: <span class="text-[#0f0f0f] dark:text-white font-semibold">${info.uploader || 'Creator'}</span>
+              </p>
+
+              <!-- In-App Stream Quick Preview with Vector Icon -->
+              <div class="pt-2">
+                <a href="/api/stream?url=${encodeURIComponent(videoUrl)}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0f0f0f] dark:text-white bg-[#f9f9f9] dark:bg-[#282828] border border-black/5 dark:border-white/10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition apple-btn-spring">
+                  <svg class="w-3.5 h-3.5 text-[#ff0000] fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Quick In-Browser Preview</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Format Selector Tabs with Vector SVG Icons -->
+          <div class="mt-6 border-t border-black/10 dark:border-white/10 pt-6">
+            <div class="flex items-center gap-2 border-b border-black/10 dark:border-white/10 pb-3 overflow-x-auto">
+              
+              <button type="button" class="tab-btn active px-4 py-2 text-xs sm:text-sm font-bold rounded-full bg-[#ff0000] text-white flex items-center gap-2 transition apple-btn-spring shadow-xs" data-tab="video-tab">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                <span>Video (MP4)</span>
+              </button>
+
+              <button type="button" class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-full text-[#606060] dark:text-[#aaaaaa] hover:bg-[#f9f9f9] dark:hover:bg-white/10 flex items-center gap-2 transition apple-btn-spring" data-tab="audio-tab">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12 0c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                <span>Audio (MP3)</span>
+              </button>
+
+              <button type="button" class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-full text-[#606060] dark:text-[#aaaaaa] hover:bg-[#f9f9f9] dark:hover:bg-white/10 flex items-center gap-2 transition apple-btn-spring" data-tab="subtitles-tab">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span>Captions (.SRT)</span>
+              </button>
+
+              <button type="button" class="tab-btn px-4 py-2 text-xs sm:text-sm font-semibold rounded-full text-[#606060] dark:text-[#aaaaaa] hover:bg-[#f9f9f9] dark:hover:bg-white/10 flex items-center gap-2 transition apple-btn-spring" data-tab="thumbnail-tab">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span>HD Cover Art</span>
+              </button>
+
+            </div>
+
+            <!-- Video Options Panel -->
+            <div id="video-tab" class="tab-panel mt-4 space-y-2">
+              <div class="grid grid-cols-1 gap-2">
+                ${[
+                  { res: '1080p Full HD', quality: '1080', badge: '1080p' },
+                  { res: '720p HD', quality: '720', badge: '720p' },
+                  { res: '480p Standard', quality: '480', badge: '480p' },
+                  { res: '360p Mobile', quality: '360', badge: '360p' }
+                ].map(item => `
+                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/5 dark:border-white/10 hover:border-[#ff0000] transition">
+                    <div class="flex items-center gap-3">
+                      <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300">${item.badge}</span>
+                      <div>
+                        <div class="text-sm font-bold text-[#0f0f0f] dark:text-white">${item.res}</div>
+                        <div class="text-[11px] text-[#606060] dark:text-[#aaaaaa]">MP4 Container • High Bitrate</div>
+                      </div>
+                    </div>
+                    <a href="/api/download?url=${encodeURIComponent(videoUrl)}&quality=${item.quality}&type=video&title=${encodeURIComponent(info.title)}" download class="px-4 py-2 text-xs font-bold bg-[#ff0000] hover:bg-[#cc0000] text-white rounded-full transition apple-btn-spring flex items-center gap-1.5 shadow-xs">
+                      <span>Download</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </a>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Audio Options Panel -->
+            <div id="audio-tab" class="tab-panel hidden mt-4 space-y-2">
+              <div class="grid grid-cols-1 gap-2">
+                ${[
+                  { quality: '320k', label: '320 kbps Ultra HD MP3', desc: 'Studio quality audio stream' },
+                  { quality: '256k', label: '256 kbps High Quality MP3', desc: 'Crisp audio stream' },
+                  { quality: '128k', label: '128 kbps Standard MP3', desc: 'Compact audio file' }
+                ].map(item => `
+                  <div class="flex items-center justify-between p-3.5 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/5 dark:border-white/10 hover:border-[#ff0000] transition">
+                    <div class="flex items-center gap-3">
+                      <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300">MP3</span>
+                      <div>
+                        <div class="text-sm font-bold text-[#0f0f0f] dark:text-white">${item.label}</div>
+                        <div class="text-[11px] text-[#606060] dark:text-[#aaaaaa]">${item.desc}</div>
+                      </div>
+                    </div>
+                    <a href="/api/download?url=${encodeURIComponent(videoUrl)}&quality=${item.quality}&type=audio&title=${encodeURIComponent(info.title)}" download class="px-4 py-2 text-xs font-bold bg-[#ff0000] hover:bg-[#cc0000] text-white rounded-full transition apple-btn-spring flex items-center gap-1.5 shadow-xs">
+                      <span>Download MP3</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    </a>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Subtitles Panel -->
+            <div id="subtitles-tab" class="tab-panel hidden mt-4">
+              <div class="p-4 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/5 dark:border-white/10 text-sm text-[#0f0f0f] dark:text-white">
+                <p class="font-bold mb-1">Available Captions / Subtitles:</p>
+                <p class="text-xs text-[#606060] dark:text-[#aaaaaa] mb-3">Download auto-generated or uploaded subtitles directly in SubRip (.SRT) or WebVTT (.VTT) formats.</p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="/api/download?url=${encodeURIComponent(videoUrl)}&type=subtitles&format=srt" target="_blank" class="px-4 py-2 text-xs font-bold bg-white dark:bg-[#282828] border border-black/10 dark:border-white/10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white transition apple-btn-spring">Download .SRT Captions</a>
+                  <a href="/api/download?url=${encodeURIComponent(videoUrl)}&type=subtitles&format=vtt" target="_blank" class="px-4 py-2 text-xs font-bold bg-white dark:bg-[#282828] border border-black/10 dark:border-white/10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#0f0f0f] dark:text-white transition apple-btn-spring">Download .VTT Captions</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Thumbnail Panel -->
+            <div id="thumbnail-tab" class="tab-panel hidden mt-4">
+              <div class="p-4 rounded-2xl bg-[#f9f9f9] dark:bg-[#222222] border border-black/5 dark:border-white/10">
+                <p class="text-xs text-[#606060] dark:text-[#aaaaaa] mb-3">Download high resolution YouTube thumbnail artwork:</p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="${info.thumbnail}" target="_blank" download="thumbnail_maxres.jpg" class="px-4 py-2 text-xs font-bold bg-[#ff0000] hover:bg-[#cc0000] text-white rounded-full transition apple-btn-spring shadow-xs">Download Max Resolution HD Cover</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+
+      resultBox.classList.remove('hidden');
+
+      // Tab switcher interaction
+      const tabs = resultBox.querySelectorAll('.tab-btn');
+      const panels = resultBox.querySelectorAll('.tab-panel');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+
+          tabs.forEach(t => {
+            t.classList.remove('bg-[#ff0000]', 'text-white');
+            t.classList.add('text-[#606060]', 'dark:text-[#aaaaaa]', 'hover:bg-[#f9f9f9]', 'dark:hover:bg-white/10');
+          });
+
+          tab.classList.remove('text-[#606060]', 'dark:text-[#aaaaaa]', 'hover:bg-[#f9f9f9]', 'dark:hover:bg-white/10');
+          tab.classList.add('bg-[#ff0000]', 'text-white');
+
+          panels.forEach(p => p.classList.add('hidden'));
+          const targetPanel = resultBox.querySelector(`#${target}`);
+          if (targetPanel) targetPanel.classList.remove('hidden');
+        });
+      });
+    }
+  });
+</script>

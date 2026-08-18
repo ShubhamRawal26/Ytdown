@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import DownloaderSection from '../components/DownloaderSection.astro';
+import SupportedFormats from '../components/SupportedFormats.astro';
+import HowToDownload from '../components/HowToDownload.astro';
+import FeaturesGrid from '../components/FeaturesGrid.astro';
+import SeoContent from '../components/SeoContent.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout 
+  title="Download YT Video Thumbnail - Extract 4K & HD Cover Art"
+  description="Download yt video thumbnail images in original 4K and 1080p Full HD resolution. Free online tool to download yt video graphics by link."
+  canonicalUrl="https://downloadytvideo.com/youtube-thumbnail-downloader"
+  keywords="download yt video thumbnail, download yt video by link, download yt video from url, download yt video free"
+>
+  <Header />
+  <main class="flex-1">
+    <DownloaderSection 
+      headline="Download YT Video Thumbnail (4K & HD Cover Graphics)"
+      subheadline="Extract full-resolution 4K, 1080p, and SD thumbnail image covers from any video or Short. Save high definition graphics in 1-click."
+    />
+    <SupportedFormats />
+    <HowToDownload />
+    <FeaturesGrid />
+    <SeoContent />
+    <FaqSection />
+  </main>
+  <Footer />
+</Layout>
