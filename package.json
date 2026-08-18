@@ -8,13 +8,14 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=downloadytvideo --commit-dirty=true"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.2.2",
-    "cookie": "^1.1.1",
+    "cookie": "^1.0.2",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.2.0",
@@ -22,6 +23,7 @@
     "helmet": "^7.1.0",
     "sanitize-filename": "^1.6.3",
     "tailwindcss": "^4.3.3",
+    "wrangler": "^3.114.0",
     "yt-dlp-wrap": "^2.3.12"
   }
 }

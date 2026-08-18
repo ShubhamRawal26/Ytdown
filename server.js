@@ -5,7 +5,8 @@ import rateLimit from 'express-rate-limit';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { isValidYoutubeUrl, getVideoMetadata, processDownload, processStream, cleanupPreview } from './utils/ytdlp.js';
+import { isValidYoutubeUrl, getVideoMetadata, processDownload, processStream, cleanupPreview } from './src/lib/ytdlp.js';
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
