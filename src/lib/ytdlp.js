@@ -272,16 +272,14 @@ async function processDownload(url, formatOptions, res) {
 
   const execPath = fs.existsSync(BIN_PATH) ? BIN_PATH : ytDlpExecutable;
 
-  // Optimized parallel download parameters for 8x speed
+  // Download args — no concurrent-fragments to avoid Windows fragment path errors
   const args = [
     '--no-playlist',
     '--no-warnings',
     '--no-progress',
     '--no-part',
     '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
-    '--concurrent-fragments', '8',
-    '--buffer-size', '64K',
-    '--http-chunk-size', '10M',
+    '--buffer-size', '16K',
     '-o', tempFilePath
   ];
 
@@ -293,13 +291,13 @@ async function processDownload(url, formatOptions, res) {
     args.push('-x');
     args.push('--audio-format', quality === 'm4a' ? 'm4a' : 'mp3');
     args.push('--audio-quality', '0');
-    if (formatId && formatId !== 'bestaudio') {
+    if (formatId && formatId !== 'bestaudio' && !formatId.includes('/')) {
       args.push('-f', `${formatId}/bestaudio/best`);
     } else {
       args.push('-f', 'bestaudio/best');
     }
   } else {
-    if (formatId) {
+    if (formatId && !formatId.includes('/')) {
       args.push('-f', `${formatId}+bestaudio/bestvideo+bestaudio/best`);
     } else {
       args.push('-f', 'bestvideo+bestaudio/best');
@@ -424,9 +422,7 @@ async function processStream(req, res) {
         '--no-warnings',
         '--no-progress',
         '--no-part',
-        '--concurrent-fragments', '8',
-        '--buffer-size', '64K',
-        '--http-chunk-size', '10M',
+        '--buffer-size', '16K',
         '-f', targetFormat,
         '--merge-output-format', 'mp4',
         '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36',
